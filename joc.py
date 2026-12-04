@@ -2,41 +2,80 @@ import tkinter as tk
 import time
 from math import pi, cos, sin
 import json
+# import keyboard
+
+from worldview.VPoint import *
+from worldview.WorldView import *
+from worldview.WPoint import *
+
 from Cotxe import *
+
+class Camp:
+    def __init__(self, x1, y1, x2, y2):
+        self.pmin = WPoint(x1, y1)
+        self.pmax = WPoint(x2, y2)
+
+    def pinta(self, w, wv):
+        p1 = wv.worldToView(self.pmin)
+        p2 = wv.worldToView(self.pmax)
+        w.create_rectangle(p1.x, p1.y, p2.x, p2.y)
+
 
 # CONSTANTS
 
-fps = 1/32
-W = 700
-H = 600
+fps = 1/60
+W_PANTALLA = 700
+H_PANTALLA = 600
 
 f=open("futbol.json", "r", encoding="utf-8")
-dades = json.load(f)
-print(dades)
-
+params = json.load(f)
+print(params)
 
 tkobj=tk.Tk() # tk object
-w=tk.Canvas(tkobj, width=W, height=H) # window
+w=tk.Canvas(tkobj, width=W_PANTALLA, height=H_PANTALLA) # window
 w.pack() # per que computi la finestra com volem
+
+
+wv = WorldView(WPoint(0, 0), WPoint(1200, 700), VPoint(0, 0), VPoint(W_PANTALLA, H_PANTALLA))
+
+# campP1 = WPoint(100, 100)
+# campP2 = WPoint(100+params["camp"]["amplada"], 100 + params["camp"]["alçada"])
+camp = Camp(100, 100, 100+params["camp"]["amplada"], 100 + params["camp"]["alçada"])
 
 cotxes = [Cotxe(50, 50, 40, 20, 150, 200), Cotxe(200, 50, 40, 20, 100, 150), Cotxe(200, 500, 40, 20, -100, 150), Cotxe(200, 500, 40, 20, 100, -150), Cotxe(200, 50, 40, 20, 120, 0)]
 
 
+t0 = time.time()
+
 while True:
-    w.delete("all")
+    # Calcular moviments
+    
+
     for c in cotxes:
         c.x += c.vx*fps
         c.y += c.vy*fps
-        if c.y > H-c.h or c.y<0:
+        if c.y > H_PANTALLA-c.h or c.y<0:
             c.vy = -c.vy
-        if c.x > W-c.w or c.x<0:
+        if c.x > W_PANTALLA-c.w or c.x<0:
             c.vx = -c.vx
-        c.pinta(w)
+        # c.pinta(w)
     
-    # w.create_line(200, 200, 200+100*cos(y*fps), 200+100*sin(y*fps))
-    # w.create_line(200, 200, 200+100*cos(y*fps+pi), 200+100*sin(y*fps+pi))
-    # y+=100
+    # if (keyboard.is_pressed("right arrow")):
+    #     wv.translateWindow(100*fps, 0)
+
+
+    # Repintar
+    w.delete("all")
+    camp.pinta(w, wv)
+
+    for c in cotxes:
+        c.pinta(w);
+
     w.update()
-    time.sleep(fps)
+    
+    # Control de fps per evitar l'efecte del lag 
+    t1 = time.time()
+    time.sleep(max(fps-(t1-t0), 0))
+    t0 = time.time()
 
 # w.mainloop() # el loop de la finestra
