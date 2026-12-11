@@ -1,4 +1,4 @@
-from math import pi
+from math import pi, sqrt
 
 class Cotxe:
     def __init__(self, x, y, w, h, vx=0, vy=0):
@@ -33,11 +33,11 @@ class Entitat:
 
     ### TODO afegir fregament
     def moure(self):
-        self.x += vx
-        self.y += vy
+        self.x += self.vx
+        self.y += self.vy
         
     def area(self):
-        retrun self.r*self.r*pi
+        return self.r*self.r*pi
     
     def distance(self, other):
         return sqrt((self.x-other.x)**2 + (self.y-other.y)**2)

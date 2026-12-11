@@ -2,6 +2,7 @@ import tkinter as tk
 import time
 from math import pi, cos, sin
 import json
+import keyboard
 # import keyboard
 
 from worldview.VPoint import *
@@ -60,8 +61,17 @@ while True:
             c.vx = -c.vx
         # c.pinta(w)
     
-    # if (keyboard.is_pressed("right arrow")):
-    #     wv.translateWindow(100*fps, 0)
+    #Aquest tros de codi mostra l'exemple de com fer anar el teclat. En aquest cas, movem la window del món.
+    #És evident que això no s'hauria d'implementar, ja que el teclat servirà per a altres objectius.
+    if keyboard.is_pressed("right arrow"):
+        wv.translateWindow(10,0)
+    if keyboard.is_pressed("left arrow"):
+            wv.translateWindow(-10,0)
+    if keyboard.is_pressed("up arrow"):
+            wv.translateWindow(0,10)
+    if keyboard.is_pressed("down arrow"):
+            wv.translateWindow(0,-10)
+
 
 
     # Repintar

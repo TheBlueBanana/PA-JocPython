@@ -1,10 +1,20 @@
-{"camp":{"amplada":500,"alçada":1000,"coeficient_fregament":0.35},
- "zoom":[500,600],
- "radi_centre":50,
- "area_gran":{"amplada":400,"alçada":300},
- "area_petita":{"amplada":200,"alçada":100},
- "porteria":{"amplada":100,"alçada":30},
- "equips":{"colors":["red","green"],"num_jugadors":6,"radi_jugador":20},
- "radi_pilota":5
+{"camp":{
+    "punt_inicial":{"x":0,"y":0},
+    "amplada":60,
+    "alçada":100,
+    "coeficient_fregament":0.35,
+    "radi_centre":10,
+    "area_gran":{"amplada":45,"alçada":20},
+    "area_petita":{"amplada":20,"alçada":12},
+    "porteria":{"amplada":15,"alçada":10}
+},
+ "zoom":[100,150],
+ "radi_pilota":3,
+ "equips":{
+    "num_jugadors":6,
+    "radi_jugador":8,
+    "equip1":{"color":"red","ataca_a_porteria":105},
+    "equip2":{"color":"green","ataca_a_porteria":-5}
+    }
 }
 
