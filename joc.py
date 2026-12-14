@@ -66,15 +66,6 @@ while True:
                 j.compute_collision(i)
             
 
-    # for c in cotxes:
-    #     c.x += c.vx*deltaTime
-    #     c.y += c.vy*deltaTime
-    #     if c.y > H_PANTALLA-c.h or c.y<0:
-    #         c.vy = -c.vy
-    #     if c.x > W_PANTALLA-c.w or c.x<0:
-    #         c.vx = -c.vx
-    #     # c.pinta(w)
-    
     #Aquest tros de codi mostra l'exemple de com fer anar el teclat. En aquest cas, movem la window del món.
     #És evident que això no s'hauria d'implementar, ja que el teclat servirà per a altres objectius.
     if keyboard.is_pressed("right arrow"):
