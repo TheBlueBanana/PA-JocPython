@@ -5,7 +5,7 @@ import tkinter as tk
 import time
 from math import pi, cos, sin
 import json
-from Cotxe import *
+from entitats import *
 
 # CONSTANTS
 fps = 1/32

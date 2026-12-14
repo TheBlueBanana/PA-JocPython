@@ -1,5 +1,6 @@
 import tkinter as tk
 import time
+import json
 
 # CONSTANTS
 
@@ -8,18 +9,22 @@ W_PANTALLA = 700
 H_PANTALLA = 600
 
 
+f=open("futbol.json", "r", encoding="utf-8")
+params = json.load(f)
+print(params)
+print(params["camp"])
 
-tkobj=tk.Tk() # tk object
-w=tk.Canvas(tkobj, width=W_PANTALLA, height=H_PANTALLA) # window
-w.pack() # per que computi la finestra com volem
+# tkobj=tk.Tk() # tk object
+# w=tk.Canvas(tkobj, width=W_PANTALLA, height=H_PANTALLA) # window
+# w.pack() # per que computi la finestra com volem
 
-def key_handler(event):
-    print(event.char, event.keysym, event.keycode)
+# def key_handler(event):
+#     print(event.char, event.keysym, event.keycode)
 
-tkobj.bind("<Key>", key_handler)
+# tkobj.bind("<Key>", key_handler)
 
-tkobj.mainloop()
-print("hola")
-while True:
-    time.sleep(2)
-    print("yeah")
+# tkobj.mainloop()
+# print("hola")
+# while True:
+#     time.sleep(2)
+#     print("yeah")
