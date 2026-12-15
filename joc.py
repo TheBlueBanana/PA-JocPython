@@ -3,6 +3,7 @@ import time
 from math import pi, cos, sin
 import json
 import keyboard 
+from random import random
 
 from worldview.VPoint import *
 from worldview.WorldView import *
@@ -11,15 +12,23 @@ from worldview.WPoint import *
 from entitats import *
 from camp import *
 
-# class Camp:
-#     def __init__(self, x1, y1, x2, y2):
-#         self.pmin = WPoint(x1, y1)
-#         self.pmax = WPoint(x2, y2)
+#TODO meter en archivo
+class InputManager:
+    def __init__(self, *keys):
+        self.keys = {}
+        for i in keys:
+            self.keys[i] = False
 
-#     def pinta(self, w, wv):
-#         p1 = wv.worldToView(self.pmin)
-#         p2 = wv.worldToView(self.pmax)
-#         w.create_rectangle(p1.x, p1.y, p2.x, p2.y)
+    def keyUp(self, key):
+        if keyboard.is_pressed(key):
+            if not self.keys[key]:
+                self.keys[key] = True;
+                return True
+        else:
+            self.keys[key] = False
+
+        return False
+        
 
 
 # CONSTANTS
@@ -46,9 +55,19 @@ camp = Camp(params["camp"])
 # camp = Camp(100, 100, 100+params["camp"]["amplada"], 100 + params["camp"]["alçada"])
 # cotxes = [Cotxe(50, 50, 40, 20, 150, 200), Cotxe(200, 50, 40, 20, 100, 150), Cotxe(200, 500, 40, 20, -100, 150), Cotxe(200, 500, 40, 20, 100, -150), Cotxe(200, 50, 40, 20, 120, 0)]
 
-jugadors = [Entitat(10, 10, 2, vx=10, vy=20),Entitat(0, 10, 1, vx=5, vy=-20), Entitat(30, 20, 3, vx=-10, vy=20)]
+pilota = Entitat(camp.params["amplada"], camp.params["alçada"], params["radi_pilota"], color="lightblue")
+jugadors =  [Jugador(10, 10, 2, vx=10, vy=20),Jugador(0, 10, 1, vx=5, vy=-20), Jugador(30, 20, 3, vx=-10, vy=20), Jugador(80, 20, 3, vx=-10, vy=20),  Jugador(30, 50, 2, vx=-10, vy=20)]
+enemics = [Jugador(40, 50, 2, vx=10, vy=20)]
+entitats = lambda: jugadors + enemics + [pilota];
 
+selected_player = 0
+play_state = 0 
+# 0: wait
+# 1: select player
+# 2: set direction
+# 3: set power
 
+inputManager = InputManager("space", "right arrow", "left arrow", "up arrow", "down arrow", "escape")
 
 t0 = time.time()
 deltaTime = fps
@@ -56,26 +75,70 @@ deltaTime = fps
 while True:
     # Calcular moviments
     
-    for j in jugadors:
-        j.moure(deltaTime, 1);
-        for i in jugadors:
+    maxv = 0;
+    for j in entitats():
+        j.moure(deltaTime, params["camp"]["coeficient_fregament"]);
+        maxv = max(maxv, j.vx**2+j.vy**2)
+        
+        for i in entitats():
             if i == j:
                 continue;
             
             if j.is_colliding(i):
                 j.compute_collision(i)
+                j.moure(deltaTime, params["camp"]["coeficient_fregament"])
+
+        if ((j.pos.x < j.r and j.vx<0) or (j.pos.x > camp.params["amplada"] - j.r and j.vx>0)):
+             j.vx = -1*j.vx
+        if (j.pos.y < j.r and j.vy<0) or (j.pos.y > camp.params["alçada"] - j.r and j.vy>0):
+             j.vy = -1*j.vy
+
+    if (maxv < 1) and play_state==0:
+        play_state=1
+        jugadors[selected_player].selected = True
+        print('Ara pots jugar')
+
             
 
-    #Aquest tros de codi mostra l'exemple de com fer anar el teclat. En aquest cas, movem la window del món.
-    #És evident que això no s'hauria d'implementar, ja que el teclat servirà per a altres objectius.
-    if keyboard.is_pressed("right arrow"):
-        wv.translateWindow(2*deltaTime*W_PANTALLA,0)
-    if keyboard.is_pressed("left arrow"):
-            wv.translateWindow(-2*deltaTime*W_PANTALLA,0)
-    if keyboard.is_pressed("up arrow"):
-            wv.translateWindow(0,2*deltaTime*W_PANTALLA)
-    if keyboard.is_pressed("down arrow"):
-            wv.translateWindow(0,-2*deltaTime*W_PANTALLA)
+    # INPUT
+    if keyboard.is_pressed("d"):
+        wv.translateWindow(20*deltaTime,0)
+    if keyboard.is_pressed("a"):
+        wv.translateWindow(-20*deltaTime,0)
+    if keyboard.is_pressed("w"):
+        wv.translateWindow(0,20*deltaTime)
+    if keyboard.is_pressed("s"):
+        wv.translateWindow(0,-20*deltaTime)
+    
+    if inputManager.keyUp("space"):
+        if play_state == 1:
+            print('player selected')
+            play_state = 2
+        elif play_state == 2:
+            print('Direction selected')
+            play_state = 3
+        elif play_state == 3:
+            print('power selected')
+            play_state = 0
+            jugadors[selected_player].vx += (random()-.5)*20
+            jugadors[selected_player].vy += (random()-.5)*20
+            jugadors[selected_player].selected = False
+
+    if inputManager.keyUp("escape"):
+        if play_state > 1:
+            play_state-=1
+
+    if inputManager.keyUp("right arrow") and play_state == 1:
+        jugadors[selected_player].selected = False
+        selected_player+=1
+        selected_player = selected_player % len(jugadors)
+        jugadors[selected_player].selected = True
+    
+    if inputManager.keyUp("left arrow") and play_state == 1:
+        jugadors[selected_player].selected = False
+        selected_player-=1
+        selected_player = selected_player % len(jugadors)
+        jugadors[selected_player].selected = True
 
 
 
@@ -83,10 +146,10 @@ while True:
     w.delete("all")
     camp.pinta(w, wv)
 
-    for j in jugadors:
+    for j in entitats():
         j.pinta(w, wv);
 
-    w.create_text(100, 20, text=round(1/(max(fps, deltaTime)), 2))
+    w.create_text(100, 20, text=f'fps:{round(1/(max(fps, deltaTime)), 2)}', width="2c")
     w.update()
     
     # Control de fps per evitar l'efecte del lag 

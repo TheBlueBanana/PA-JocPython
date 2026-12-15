@@ -47,8 +47,8 @@ class Entitat:
         self.pos.x += self.vx*detlaTime
         self.pos.y += self.vy*detlaTime
         
-        self.vx *= friction
-        self.vy *= friction
+        self.vx *= 1-friction*detlaTime
+        self.vy *= 1-friction*detlaTime
 
         
     def area(self):
@@ -62,7 +62,20 @@ class Entitat:
         p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
         w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=self.color)
 
+class Jugador(Entitat):
+    def __init__(self, x, y, r, color="blue", vx=0, vy=0):
+        self.pos = WPoint(x, y)
+        self.r, self.color, self.vx, self.vy = r, color, vx, vy
+        super().__init__(x, y, r, color, vx, vy)
+        self.selected = False
 
+    def pinta(self, w, wv):
+        super().pinta(w, wv)
+        if self.selected:
+            p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
+            p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
+
+            w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=None, outline="red", width=4)
 
 
 
