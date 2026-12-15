@@ -8,11 +8,14 @@ fps = 1/60
 W_PANTALLA = 700
 H_PANTALLA = 600
 
+print(5.6%4)
 
-f=open("futbol.json", "r", encoding="utf-8")
-params = json.load(f)
-print(params)
-print(params["camp"])
+
+
+# f=open("futbol.json", "r", encoding="utf-8")
+# params = json.load(f)
+# print(params)
+# print(params["camp"])
 
 # tkobj=tk.Tk() # tk object
 # w=tk.Canvas(tkobj, width=W_PANTALLA, height=H_PANTALLA) # window

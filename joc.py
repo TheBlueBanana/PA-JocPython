@@ -49,13 +49,16 @@ w.pack() # per que computi la finestra com volem
 wv = WorldView(WPoint(0, 0), WPoint(120, 120), VPoint(0, 0), VPoint(W_PANTALLA, H_PANTALLA))
 
 camp = Camp(params["camp"])
+Jugador.direction_w_speed = params["direction_w_speed"]
+Jugador.max_power = params["max_power"]
+Jugador.min_power = params["min_power"]
 
 # campP1 = WPoint(100, 100)
 # campP2 = WPoint(100+params["camp"]["amplada"], 100 + params["camp"]["alçada"])
 # camp = Camp(100, 100, 100+params["camp"]["amplada"], 100 + params["camp"]["alçada"])
 # cotxes = [Cotxe(50, 50, 40, 20, 150, 200), Cotxe(200, 50, 40, 20, 100, 150), Cotxe(200, 500, 40, 20, -100, 150), Cotxe(200, 500, 40, 20, 100, -150), Cotxe(200, 50, 40, 20, 120, 0)]
 
-pilota = Entitat(camp.params["amplada"], camp.params["alçada"], params["radi_pilota"], color="lightblue")
+pilota = Entitat(camp.params["amplada"]/2, camp.params["alçada"]/2, params["radi_pilota"], color="lightblue")
 jugadors =  [Jugador(10, 10, 2, vx=10, vy=20),Jugador(0, 10, 1, vx=5, vy=-20), Jugador(30, 20, 3, vx=-10, vy=20), Jugador(80, 20, 3, vx=-10, vy=20),  Jugador(30, 50, 2, vx=-10, vy=20)]
 enemics = [Jugador(40, 50, 2, vx=10, vy=20)]
 entitats = lambda: jugadors + enemics + [pilota];
@@ -78,6 +81,7 @@ while True:
     maxv = 0;
     for j in entitats():
         j.moure(deltaTime, params["camp"]["coeficient_fregament"]);
+        
         maxv = max(maxv, j.vx**2+j.vy**2)
         
         for i in entitats():
@@ -93,9 +97,9 @@ while True:
         if (j.pos.y < j.r and j.vy<0) or (j.pos.y > camp.params["alçada"] - j.r and j.vy>0):
              j.vy = -1*j.vy
 
-    if (maxv < 1) and play_state==0:
+    if (maxv < params["stop_speed"]) and play_state==0:
         play_state=1
-        jugadors[selected_player].selected = True
+        jugadors[selected_player].selected = 1
         print('Ara pots jugar')
 
             
@@ -112,33 +116,36 @@ while True:
     
     if inputManager.keyUp("space"):
         if play_state == 1:
-            print('player selected')
+            print('select direction')
             play_state = 2
+            jugadors[selected_player].selected = 2
+
         elif play_state == 2:
-            print('Direction selected')
+            jugadors[selected_player].direction = time.time()
+            print('select power')
             play_state = 3
         elif play_state == 3:
-            print('power selected')
+            print('Launched!')
             play_state = 0
-            jugadors[selected_player].vx += (random()-.5)*20
-            jugadors[selected_player].vy += (random()-.5)*20
-            jugadors[selected_player].selected = False
+            jugadors[selected_player].vx += 30*cos(jugadors[selected_player].direction*Jugador.direction_w_speed)
+            jugadors[selected_player].vy += 30*sin(jugadors[selected_player].direction*Jugador.direction_w_speed)
+            jugadors[selected_player].selected = 0
 
     if inputManager.keyUp("escape"):
         if play_state > 1:
             play_state-=1
 
     if inputManager.keyUp("right arrow") and play_state == 1:
-        jugadors[selected_player].selected = False
+        jugadors[selected_player].selected = 0
         selected_player+=1
         selected_player = selected_player % len(jugadors)
-        jugadors[selected_player].selected = True
+        jugadors[selected_player].selected = 1
     
     if inputManager.keyUp("left arrow") and play_state == 1:
-        jugadors[selected_player].selected = False
+        jugadors[selected_player].selected = 0
         selected_player-=1
         selected_player = selected_player % len(jugadors)
-        jugadors[selected_player].selected = True
+        jugadors[selected_player].selected = 1
 
 
 
@@ -147,7 +154,7 @@ while True:
     camp.pinta(w, wv)
 
     for j in entitats():
-        j.pinta(w, wv);
+        j.pinta(w, wv, deltaTime);
 
     w.create_text(100, 20, text=f'fps:{round(1/(max(fps, deltaTime)), 2)}', width="2c")
     w.update()

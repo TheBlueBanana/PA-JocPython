@@ -2,7 +2,7 @@
     "punt_inicial":{"x":0,"y":0},
     "amplada":60,
     "alçada":100,
-    "coeficient_fregament":0.35,
+    "coeficient_fregament":0.45,
     "radi_centre":10,
     "area_gran":{"amplada":45,"alçada":20},
     "area_petita":{"amplada":20,"alçada":12},
@@ -15,6 +15,13 @@
     "radi_jugador":8,
     "equip1":{"color":"red","ataca_a_porteria":105},
     "equip2":{"color":"green","ataca_a_porteria":-5}
-    }
+    },
+    
+
+    "EXTRAS":"des d'aqui",
+    "stop_speed":2,
+    "direction_w_speed": 5,
+    "max_power":50,
+    "min_power":20
 }
 

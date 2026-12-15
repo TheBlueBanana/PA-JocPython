@@ -1,4 +1,6 @@
-from math import pi, sqrt
+from math import pi, sqrt, sin, cos
+import time 
+import tkinter as tk
 
 from worldview.VPoint import *
 from worldview.WorldView import *
@@ -57,25 +59,42 @@ class Entitat:
     def distance(self, other):
         return sqrt((self.pos.x-other.pos.x)**2 + (self.pos.y-other.pos.y)**2)
 
-    def pinta(self, w, wv):
+    def pinta(self, w, wv, deltaTime=0):
         p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
         p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
-        w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=self.color)
+        w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=self.color, width=0)
 
 class Jugador(Entitat):
+    direction_w_speed = 5
+    max_power = 50
+    min_power = 20
+
     def __init__(self, x, y, r, color="blue", vx=0, vy=0):
         self.pos = WPoint(x, y)
         self.r, self.color, self.vx, self.vy = r, color, vx, vy
         super().__init__(x, y, r, color, vx, vy)
-        self.selected = False
+        self.selected = 0 # 0: unselected, 1: selection, 2: direction, 3: power
+        self.direction = 0
 
-    def pinta(self, w, wv):
-        super().pinta(w, wv)
-        if self.selected:
-            p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
-            p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
+    def pinta(self, w, wv, deltaTime=0):
+        super().pinta(w, wv, deltaTime)
+        if self.selected > 0:
+            f = (1+sin(time.time()*4)/15) if self.selected == 1 else 1
+            p1 = wv.worldToView(VPoint(self.pos.x-self.r*f, self.pos.y+self.r*f))
+            p2 = wv.worldToView(VPoint(self.pos.x + self.r*f, self.pos.y-self.r*f))
 
-            w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=None, outline="red", width=4)
+            w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=None, outline="red", width=2)
+
+            if self.selected > 1:
+                f = time.time() if self.direction == 0 else self.direction
+                f*= Jugador.direction_w_speed
+                p = 2.5 if self.selected ==2 else time.time()%(2) + 2
+                p1 = wv.worldToView(VPoint(self.pos.x + self.r*cos(f), self.pos.y+self.r*sin(f)))
+                p2 = wv.worldToView(VPoint(self.pos.x + 2*self.r*cos(f), self.pos.y+2*self.r*sin(f)))
+                w.create_line(p1.x, p1.y, p2.x, p2.y, arrow=tk.LAST)
+
+
+
 
 
 
