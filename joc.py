@@ -23,17 +23,16 @@ print(params)
 # CONSTANTS
 fps = 1/60
 W_PANTALLA = 600
-H_PANTALLA = 700
+H_PANTALLA = W_PANTALLA*params["zoom"][1]/params["zoom"][0] # conservar aspect ratio
 
 tkobj=tk.Tk() # tk object
 w=tk.Canvas(tkobj, width=W_PANTALLA, height=H_PANTALLA) # window
 w.pack() # per que computi la finestra com volem
 
 
-wv = WorldView(WPoint(params["camp"]["punt_inicial"]["x"], params["camp"]["punt_inicial"]["x"]),
-                WPoint(params["camp"]["amplada"], params["camp"]["alçada"]), 
-                VPoint(0, 0), VPoint(W_PANTALLA*params["zoom"][0]/100, 
-                H_PANTALLA*params["zoom"][1]/100))
+wv = WorldView(WPoint(params["camp"]["punt_inicial"]["x"], params["camp"]["punt_inicial"]["y"]),
+                WPoint(params["zoom"][0], params["zoom"][1]), 
+                VPoint(0, 0), VPoint(W_PANTALLA, H_PANTALLA))
 
 camp = Camp(params["camp"])
 # Jugador.direction_w_speed = params["direction_w_speed"]
@@ -86,7 +85,7 @@ while True:
         play_state=1
         jugadors[selected_player].selected = 1
         print('Ara pots jugar')
-        
+
         for j in entitats():
             j.vx = 0
             j.vy = 0
