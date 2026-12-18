@@ -1,3 +1,5 @@
+# Versió 0.2
+
 import tkinter as tk
 import time
 from math import pi, cos, sin
@@ -19,10 +21,10 @@ class InputManager:
         for i in keys:
             self.keys[i] = False
 
-    def keyUp(self, key):
+    def keyDown(self, key):
         if keyboard.is_pressed(key):
             if not self.keys[key]:
-                self.keys[key] = True;
+                self.keys[key] = True
                 return True
         else:
             self.keys[key] = False
@@ -33,20 +35,21 @@ class InputManager:
 
 # CONSTANTS
 
-fps = 1/60
-W_PANTALLA = 700
-H_PANTALLA = 600
-
 f=open("futbol.json", "r", encoding="utf-8")
 params = json.load(f)
 print(params)
+
+fps = 1/60
+W_PANTALLA = params["zoom"][0]*5
+H_PANTALLA = params["zoom"][1]*5
 
 tkobj=tk.Tk() # tk object
 w=tk.Canvas(tkobj, width=W_PANTALLA, height=H_PANTALLA) # window
 w.pack() # per que computi la finestra com volem
 
 
-wv = WorldView(WPoint(0, 0), WPoint(120, 120), VPoint(0, 0), VPoint(W_PANTALLA, H_PANTALLA))
+wv = WorldView(WPoint(params["camp"]["punt_inicial"]["x"], params["camp"]["punt_inicial"]["x"]),
+                WPoint(params["camp"]["amplada"], params["camp"]["alçada"]), VPoint(0, 0), VPoint(W_PANTALLA, H_PANTALLA))
 
 camp = Camp(params["camp"])
 Jugador.direction_w_speed = params["direction_w_speed"]
@@ -59,11 +62,14 @@ Jugador.min_power = params["min_power"]
 # cotxes = [Cotxe(50, 50, 40, 20, 150, 200), Cotxe(200, 50, 40, 20, 100, 150), Cotxe(200, 500, 40, 20, -100, 150), Cotxe(200, 500, 40, 20, 100, -150), Cotxe(200, 50, 40, 20, 120, 0)]
 
 pilota = Entitat(camp.params["amplada"]/2, camp.params["alçada"]/2, params["radi_pilota"], color="lightblue")
+# jugadors =  [Jugador(params["camp"]["amplada"]/2, params["camp"]["alçada"]/6, params["equips"]["radi_jugador"], color=params["equips"]["equip1"]["color"])]
+# enemics = []
 jugadors =  [Jugador(10, 10, 2, vx=10, vy=20),Jugador(0, 10, 1, vx=5, vy=-20), Jugador(30, 20, 3, vx=-10, vy=20), Jugador(80, 20, 3, vx=-10, vy=20),  Jugador(30, 50, 2, vx=-10, vy=20)]
 enemics = [Jugador(40, 50, 2, vx=10, vy=20)]
 entitats = lambda: jugadors + enemics + [pilota];
 
 selected_player = 0
+player_turn = 0 # 0 player 1 machine # TODO
 play_state = 0 
 # 0: wait
 # 1: select player
@@ -102,7 +108,6 @@ while True:
         jugadors[selected_player].selected = 1
         print('Ara pots jugar')
 
-            
 
     # INPUT
     if keyboard.is_pressed("d"):
@@ -114,34 +119,35 @@ while True:
     if keyboard.is_pressed("s"):
         wv.translateWindow(0,-20*deltaTime)
     
-    if inputManager.keyUp("space"):
+    if inputManager.keyDown("space"):
         if play_state == 1:
             print('select direction')
             play_state = 2
             jugadors[selected_player].selected = 2
 
         elif play_state == 2:
-            jugadors[selected_player].direction = time.time()
             print('select power')
+            Jugador.direction = time.time() %2*pi
             play_state = 3
+            jugadors[selected_player].selected = 3
+
         elif play_state == 3:
             print('Launched!')
             play_state = 0
-            jugadors[selected_player].vx += 30*cos(jugadors[selected_player].direction*Jugador.direction_w_speed)
-            jugadors[selected_player].vy += 30*sin(jugadors[selected_player].direction*Jugador.direction_w_speed)
-            jugadors[selected_player].selected = 0
+            jugadors[selected_player].launch()
 
-    if inputManager.keyUp("escape"):
+    if inputManager.keyDown("escape"):
         if play_state > 1:
             play_state-=1
+            jugadors[selected_player].selected = play_state
 
-    if inputManager.keyUp("right arrow") and play_state == 1:
+    if inputManager.keyDown("right arrow") and play_state == 1:
         jugadors[selected_player].selected = 0
         selected_player+=1
         selected_player = selected_player % len(jugadors)
         jugadors[selected_player].selected = 1
     
-    if inputManager.keyUp("left arrow") and play_state == 1:
+    if inputManager.keyDown("left arrow") and play_state == 1:
         jugadors[selected_player].selected = 0
         selected_player-=1
         selected_player = selected_player % len(jugadors)
