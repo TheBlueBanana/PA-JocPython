@@ -29,6 +29,11 @@ class Entitat:
 
     # computem la col·lisió tenint en compte moments d'inèrcia 
     def compute_collision(self, other):
+        # TODO
+        # if self.distance(other) > (self.r + other.r):
+        #     self.pos.x  = other.pos.x - self.pos.x
+
+
         areaSelf = self.area()
         areaOther = other.area()
         s = areaSelf + areaOther
