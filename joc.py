@@ -22,7 +22,7 @@ params = json.load(f)
 print(params)
 
 # CONSTANTS
-GM = GameManager(params) # TODO Needed?? 
+GM = GameManager(params) 
 W_PANTALLA = 600
 H_PANTALLA = W_PANTALLA*params["zoom"][1]/params["zoom"][0] # conservar aspect ratio
 
@@ -37,44 +37,14 @@ wv = WorldView(WPoint(params["camp"]["punt_inicial"]["x"], params["camp"]["punt_
 
 
 
-IM = InputManager("space", "right arrow", "left arrow", "up arrow", "down arrow", "escape")
+IM = InputManager("space", "right arrow", "left arrow", "up arrow", "down arrow", "escape", "t")
 
 t0 = time.time()
 deltaTime = GameManager.fps
 
 while True:
-    # Calcular moviments
+
     
-    maxv = 0
-    for j in GameManager.entitats():
-        j.moure(deltaTime, params["camp"]["coeficient_fregament"]);
-        
-        maxv = max(maxv, j.vx**2+j.vy**2)
-        
-        for i in GameManager.entitats():
-            if i == j:
-                continue;
-            
-            if j.is_colliding(i):
-                j.compute_collision(i)
-                j.moure(deltaTime, params["camp"]["coeficient_fregament"])
-
-        if ((j.pos.x < j.r and j.vx<0) or (j.pos.x > GameManager.camp.params["amplada"] - j.r and j.vx>0)):
-             j.vx *= -1
-        if (j.pos.y < j.r and j.vy<0) or (j.pos.y > GameManager.camp.params["alçada"] - j.r and j.vy>0):
-             j.vy *= -1
-
-    if (maxv < GameManager.params["stop_speed"]) and GameManager.play_state==0:
-        GameManager.play_state=1
-        GameManager.jugadors[GameManager.selected_player].selected = 1
-        print('Ara pots jugar')
-
-        for j in GameManager.entitats():
-            j.vx = 0
-            j.vy = 0
-
-
-    # INPUT
     if keyboard.is_pressed("d"):
         wv.translateWindow(20*deltaTime,0)
     if keyboard.is_pressed("a"):
@@ -83,42 +53,13 @@ while True:
         wv.translateWindow(0,20*deltaTime)
     if keyboard.is_pressed("s"):
         wv.translateWindow(0,-20*deltaTime)
-    
-    if IM.keyDown("space"):
-        if GameManager.play_state == 1:
-            print('select direction')
-            GameManager.play_state = 2
-            GameManager.jugadors[GameManager.selected_player].selected = 2
 
-        elif GameManager.play_state == 2:
-            print('select power')
-            Jugador.direction = time.time() %2*pi
-            GameManager.play_state = 3
-            GameManager.jugadors[GameManager.selected_player].selected = 3
+    GameManager.run_inputs(IM)
 
-        elif GameManager.play_state == 3:
-            print('Launched!')
-            GameManager.play_state = 0
-            GameManager.jugadors[GameManager.selected_player].launch()
+    # Calcular moviments
+    GameManager.run_physics(deltaTime)
 
-    if IM.keyDown("escape"):
-        if GameManager.play_state > 1:
-            GameManager.play_state-=1
-            GameManager.jugadors[GameManager.selected_player].selected = GameManager.play_state
-
-    if IM.keyDown("right arrow") and GameManager.play_state == 1:
-        GameManager.jugadors[GameManager.selected_player].selected = 0
-        GameManager.selected_player+=1
-        GameManager.selected_player = GameManager.selected_player % len(GameManager.jugadors)
-        GameManager.jugadors[GameManager.selected_player].selected = 1
-    
-    if IM.keyDown("left arrow") and GameManager.play_state == 1:
-        GameManager.jugadors[GameManager.selected_player].selected = 0
-        GameManager.selected_player-=1
-        GameManager.selected_player = GameManager.selected_player % len(GameManager.jugadors)
-        GameManager.jugadors[GameManager.selected_player].selected = 1
-
-
+    GameManager.check_gol()
 
     # REPINTA
     w.delete("all")
@@ -128,6 +69,7 @@ while True:
         j.pinta(w, wv, deltaTime);
 
     w.create_text(100, 20, text=f'fps:{round(1/(max(GameManager.fps, deltaTime)), 2)}', width="2c")
+    w.create_text(W_PANTALLA/2, 30, text = f'{GameManager.score_jugadors} - {GameManager.score_enemics}')
 
     w.update()
     

@@ -30,8 +30,14 @@ class Entitat:
     # computem la col·lisió tenint en compte moments d'inèrcia 
     def compute_collision(self, other):
         # TODO
-        # if self.distance(other) > (self.r + other.r):
-        #     self.pos.x  = other.pos.x - self.pos.x
+        if self.distance(other) < (self.r + other.r):
+            nx = self.pos.x-other.pos.x
+            ny = self.pos.y-other.pos.y
+            module = sqrt(nx**2 + ny**2)
+
+            self.pos.x = other.pos.x + nx*(self.r + other.r)/module
+            self.pos.y = other.pos.y + ny*(self.r + other.r)/module
+                                                
 
 
         areaSelf = self.area()
@@ -48,8 +54,7 @@ class Entitat:
         self.vy = vyS
         other.vx = vxO
         other.vy = vyO
-
-    ### TODO afegir fregament
+ 
     def moure(self, detlaTime, friction=1):
         self.pos.x += self.vx*detlaTime
         self.pos.y += self.vy*detlaTime
