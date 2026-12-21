@@ -14,6 +14,7 @@ from worldview.WPoint import *
 from entitats import *
 from camp import *
 from inputManager import *
+from gameManager import *
 
 
 f=open("futbol.json", "r", encoding="utf-8")
@@ -21,7 +22,7 @@ params = json.load(f)
 print(params)
 
 # CONSTANTS
-fps = 1/60
+GM = GameManager(params) # TODO Needed?? 
 W_PANTALLA = 600
 H_PANTALLA = W_PANTALLA*params["zoom"][1]/params["zoom"][0] # conservar aspect ratio
 
@@ -34,41 +35,23 @@ wv = WorldView(WPoint(params["camp"]["punt_inicial"]["x"], params["camp"]["punt_
                 WPoint(params["zoom"][0], params["zoom"][1]), 
                 VPoint(0, 0), VPoint(W_PANTALLA, H_PANTALLA))
 
-camp = Camp(params["camp"])
-# Jugador.direction_w_speed = params["direction_w_speed"]
-# Jugador.max_power = params["max_power"]
-# Jugador.min_power = params["min_power"]
 
-pilota = Entitat(camp.params["amplada"]/2, camp.params["alçada"]/2, params["radi_pilota"], color="lightblue")
-# jugadors =  [Jugador(params["camp"]["amplada"]/2, params["camp"]["alçada"]/6, params["equips"]["radi_jugador"], color=params["equips"]["equip1"]["color"])]
-# enemics = []
-jugadors =  [Jugador(10, 10, 2, vx=10, vy=20),Jugador(0, 10, 1, vx=5, vy=-20), Jugador(30, 20, 3, vx=-10, vy=20), Jugador(80, 20, 3, vx=-10, vy=20),  Jugador(30, 50, 2, vx=-10, vy=20)]
-enemics = [Jugador(20, 80, 2, vx=10, vy=-20)]
-entitats = lambda: jugadors + enemics + [pilota];
-
-selected_player = 0
-player_turn = 0 # 0 player 1 machine # TODO
-play_state = 0 
-# 0: wait
-# 1: select player
-# 2: set direction
-# 3: set power
 
 IM = InputManager("space", "right arrow", "left arrow", "up arrow", "down arrow", "escape")
 
 t0 = time.time()
-deltaTime = fps
+deltaTime = GameManager.fps
 
 while True:
     # Calcular moviments
     
     maxv = 0
-    for j in entitats():
+    for j in GameManager.entitats():
         j.moure(deltaTime, params["camp"]["coeficient_fregament"]);
         
         maxv = max(maxv, j.vx**2+j.vy**2)
         
-        for i in entitats():
+        for i in GameManager.entitats():
             if i == j:
                 continue;
             
@@ -76,17 +59,17 @@ while True:
                 j.compute_collision(i)
                 j.moure(deltaTime, params["camp"]["coeficient_fregament"])
 
-        if ((j.pos.x < j.r and j.vx<0) or (j.pos.x > camp.params["amplada"] - j.r and j.vx>0)):
+        if ((j.pos.x < j.r and j.vx<0) or (j.pos.x > GameManager.camp.params["amplada"] - j.r and j.vx>0)):
              j.vx *= -1
-        if (j.pos.y < j.r and j.vy<0) or (j.pos.y > camp.params["alçada"] - j.r and j.vy>0):
+        if (j.pos.y < j.r and j.vy<0) or (j.pos.y > GameManager.camp.params["alçada"] - j.r and j.vy>0):
              j.vy *= -1
 
-    if (maxv < params["stop_speed"]) and play_state==0:
-        play_state=1
-        jugadors[selected_player].selected = 1
+    if (maxv < GameManager.params["stop_speed"]) and GameManager.play_state==0:
+        GameManager.play_state=1
+        GameManager.jugadors[GameManager.selected_player].selected = 1
         print('Ara pots jugar')
 
-        for j in entitats():
+        for j in GameManager.entitats():
             j.vx = 0
             j.vy = 0
 
@@ -102,55 +85,55 @@ while True:
         wv.translateWindow(0,-20*deltaTime)
     
     if IM.keyDown("space"):
-        if play_state == 1:
+        if GameManager.play_state == 1:
             print('select direction')
-            play_state = 2
-            jugadors[selected_player].selected = 2
+            GameManager.play_state = 2
+            GameManager.jugadors[GameManager.selected_player].selected = 2
 
-        elif play_state == 2:
+        elif GameManager.play_state == 2:
             print('select power')
             Jugador.direction = time.time() %2*pi
-            play_state = 3
-            jugadors[selected_player].selected = 3
+            GameManager.play_state = 3
+            GameManager.jugadors[GameManager.selected_player].selected = 3
 
-        elif play_state == 3:
+        elif GameManager.play_state == 3:
             print('Launched!')
-            play_state = 0
-            jugadors[selected_player].launch()
+            GameManager.play_state = 0
+            GameManager.jugadors[GameManager.selected_player].launch()
 
     if IM.keyDown("escape"):
-        if play_state > 1:
-            play_state-=1
-            jugadors[selected_player].selected = play_state
+        if GameManager.play_state > 1:
+            GameManager.play_state-=1
+            GameManager.jugadors[GameManager.selected_player].selected = GameManager.play_state
 
-    if IM.keyDown("right arrow") and play_state == 1:
-        jugadors[selected_player].selected = 0
-        selected_player+=1
-        selected_player = selected_player % len(jugadors)
-        jugadors[selected_player].selected = 1
+    if IM.keyDown("right arrow") and GameManager.play_state == 1:
+        GameManager.jugadors[GameManager.selected_player].selected = 0
+        GameManager.selected_player+=1
+        GameManager.selected_player = GameManager.selected_player % len(GameManager.jugadors)
+        GameManager.jugadors[GameManager.selected_player].selected = 1
     
-    if IM.keyDown("left arrow") and play_state == 1:
-        jugadors[selected_player].selected = 0
-        selected_player-=1
-        selected_player = selected_player % len(jugadors)
-        jugadors[selected_player].selected = 1
+    if IM.keyDown("left arrow") and GameManager.play_state == 1:
+        GameManager.jugadors[GameManager.selected_player].selected = 0
+        GameManager.selected_player-=1
+        GameManager.selected_player = GameManager.selected_player % len(GameManager.jugadors)
+        GameManager.jugadors[GameManager.selected_player].selected = 1
 
 
 
     # REPINTA
     w.delete("all")
-    camp.pinta(w, wv)
+    GameManager.camp.pinta(w, wv)
 
-    for j in entitats():
+    for j in GameManager.entitats():
         j.pinta(w, wv, deltaTime);
 
-    w.create_text(100, 20, text=f'fps:{round(1/(max(fps, deltaTime)), 2)}', width="2c")
+    w.create_text(100, 20, text=f'fps:{round(1/(max(GameManager.fps, deltaTime)), 2)}', width="2c")
 
     w.update()
     
     # Control de fps per evitar l'efecte del lag 
     deltaTime = time.time()-t0
     t0 = time.time()
-    time.sleep(max(fps-deltaTime, 0))
+    time.sleep(max(GameManager.fps-deltaTime, 0))
 
 # w.mainloop() # el loop de la finestra
