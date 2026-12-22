@@ -6,6 +6,8 @@ from worldview.VPoint import *
 from worldview.WorldView import *
 from worldview.WPoint import *
 
+# from gameManager import *
+
 
 class Cotxe:
     def __init__(self, x, y, w, h, vx=0, vy=0):
@@ -118,3 +120,20 @@ class Jugador(Entitat):
         self.selected = 0
         Jugador.direction = -1
         Jugador.power = 0
+
+    def compute_collision(self, other):
+        if isinstance(other, Pilota):
+            other.tocada_torn = True
+        # TODO
+        # elif isinstance(other, Jugador) and not GameManager.pilota_tocada:
+        #     print('FALTA')
+        super().compute_collision(other)
+
+class Pilota(Entitat):
+    def __init__(self, x, y, r, color="blue", vx=0, vy=0):
+        super().__init__(x, y, r, color, vx, vy)
+        self.tocada_torn = False
+
+    def compute_collision(self, other):
+        # GameManager.pilota_tocada = True
+        super().compute_collision(other)

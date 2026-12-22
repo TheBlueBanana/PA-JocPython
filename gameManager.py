@@ -29,6 +29,8 @@ class GameManager:
 
     score_jugadors = 0
     score_enemics = 0
+    
+    pilota_tocada = False
 
     def __init__(self, params):
         GameManager.params = params
@@ -99,20 +101,22 @@ class GameManager:
 
     @staticmethod
     def check_gol():
-        if not (GameManager.pilota.pos.x < GameManager.params["camp"]["amplada"] + GameManager.params["camp"]["porteria"]["amplada"]/2 and GameManager.pilota.pos.x > GameManager.params["camp"]["amplada"] - GameManager.params["camp"]["porteria"]["amplada"]/2):
+        if (GameManager.pilota.pos.x > (GameManager.params["camp"]["amplada"] + GameManager.params["camp"]["porteria"]["amplada"])/2) or (GameManager.pilota.pos.x < (GameManager.params["camp"]["amplada"] - GameManager.params["camp"]["porteria"]["amplada"])/2):
             return;
     
         if GameManager.pilota.pos.y > GameManager.params["equips"]["equip1"]["ataca_a_porteria"]:
             GameManager.score_jugadors += 1
             GameManager.initializePlayers()
+            print("GOOL")
         elif GameManager.pilota.pos.y < GameManager.params["equips"]["equip2"]["ataca_a_porteria"]:
             GameManager.score_enemics += 1
             GameManager.initializePlayers()
+            print("GOOL")
         
                 
     @staticmethod
     def run_inputs(IM):
-            
+        
         # INPUT
 
         # for testing
@@ -155,5 +159,7 @@ class GameManager:
             GameManager.selected_player = GameManager.selected_player % len(GameManager.jugadors)
             GameManager.jugadors[GameManager.selected_player].selected = 1
 
-        
+    @staticmethod
+    def reset_turn():
+        GameManager.pilota.tocada_torn = False
         

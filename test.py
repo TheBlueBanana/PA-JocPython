@@ -31,3 +31,14 @@ print(5.6%4)
 # while True:
 #     time.sleep(2)
 #     print("yeah")
+
+
+
+
+'''
+resultat 4 ralla
+
+2633 - VICTOR
+http://www.r4initiative.com/index.php
+
+'''

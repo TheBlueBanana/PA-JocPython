@@ -54,6 +54,15 @@ while True:
     if keyboard.is_pressed("s"):
         wv.translateWindow(0,-20*deltaTime)
 
+    if keyboard.is_pressed("i"):
+        GameManager.pilota.pos.y += 10*deltaTime
+    if keyboard.is_pressed("j"):
+        GameManager.pilota.pos.x -= 10*deltaTime
+    if keyboard.is_pressed("k"):
+        GameManager.pilota.pos.y -= 10*deltaTime
+    if keyboard.is_pressed("l"):
+        GameManager.pilota.pos.x += 10*deltaTime
+
     GameManager.run_inputs(IM)
 
     # Calcular moviments
@@ -72,6 +81,8 @@ while True:
     w.create_text(W_PANTALLA/2, 30, text = f'{GameManager.score_jugadors} - {GameManager.score_enemics}')
 
     w.update()
+
+    GameManager.reset_turn()
     
     # Control de fps per evitar l'efecte del lag 
     deltaTime = time.time()-t0
