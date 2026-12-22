@@ -1,6 +1,7 @@
 import tkinter as tk
 import time
 import json
+import numpy as np
 
 # CONSTANTS
 
@@ -9,6 +10,9 @@ W_PANTALLA = 700
 H_PANTALLA = 600
 
 print(5.6%4)
+a = np.array([1, 2])
+
+print(np.multiply(a, a))
 
 
 

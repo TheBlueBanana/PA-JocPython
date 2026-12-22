@@ -65,7 +65,7 @@ class GameManager:
                 GameManager.jugadors.append(Jugador(dist_jug_2*(i+1), 2*GameManager.params["camp"]["alçada"]/6, GameManager.params["equips"]["radi_jugador"], color=GameManager.params["equips"]["equip1"]["color"]))
 
         GameManager.enemics = [Jugador(i.pos.x, GameManager.params["camp"]["alçada"] - i.pos.y,  GameManager.params["equips"]["radi_jugador"], color=GameManager.params["equips"]["equip2"]["color"]) for i in GameManager.jugadors]
-        GameManager.pilota = Entitat(GameManager.camp.params["amplada"]/2, GameManager.camp.params["alçada"]/2, GameManager.params["radi_pilota"], color="lightblue")
+        GameManager.pilota = Pilota(GameManager.camp.params["amplada"]/2, GameManager.camp.params["alçada"]/2, GameManager.params["radi_pilota"], color="lightblue")
 
 
     @staticmethod
@@ -91,6 +91,7 @@ class GameManager:
                     j.vy *= -1
     
         if (maxv < GameManager.params["stop_speed"]) and GameManager.play_state==0:
+            GameManager.pilota.tocada_torn = False
             GameManager.play_state=1
             GameManager.jugadors[GameManager.selected_player].selected = 1
             print('Ara pots jugar')
@@ -159,7 +160,4 @@ class GameManager:
             GameManager.selected_player = GameManager.selected_player % len(GameManager.jugadors)
             GameManager.jugadors[GameManager.selected_player].selected = 1
 
-    @staticmethod
-    def reset_turn():
-        GameManager.pilota.tocada_torn = False
         

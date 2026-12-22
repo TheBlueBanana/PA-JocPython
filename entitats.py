@@ -31,7 +31,7 @@ class Entitat:
 
     # computem la col·lisió tenint en compte moments d'inèrcia 
     def compute_collision(self, other):
-        # TODO
+        
         if self.distance(other) < (self.r + other.r):
             nx = self.pos.x-other.pos.x
             ny = self.pos.y-other.pos.y
@@ -39,23 +39,26 @@ class Entitat:
 
             self.pos.x = other.pos.x + nx*(self.r + other.r)/module
             self.pos.y = other.pos.y + ny*(self.r + other.r)/module
-                                                
 
-
+        import numpy as np
         areaSelf = self.area()
         areaOther = other.area()
         s = areaSelf + areaOther
-        
-        vxS = self.vx*(areaSelf-areaOther)/s + other.vx*2*areaOther/s
-        vxO = self.vx*2*areaSelf/s + other.vx*(areaOther-areaSelf)/s
-        
-        vyS = self.vy*(areaSelf-areaOther)/s + other.vy*2*areaOther/s
-        vyO = self.vy*2*areaSelf/s + other.vy*(areaOther-areaSelf)/s
 
-        self.vx = vxS
-        self.vy = vyS
-        other.vx = vxO
-        other.vy = vyO
+        v1 = np.array([self.vx, self.vy])
+        v2 = np.array([other.vx, other.vy])
+        x1 = np.array([self.pos.x, self.pos.y])
+        x2 = np.array([other.pos.x, other.pos.y])
+        dx = x1-x2
+
+        v1f = v1 - sum((v1-v2)*dx)*dx*2*areaOther/(s*sum(dx*dx))
+        v2f = v2 - sum((v1-v2)*dx)*(-dx)*2*areaSelf/(s*sum(dx*dx))
+
+
+        self.vx = v1f[0]
+        self.vy = v1f[1]
+        other.vx = v2f[0]
+        other.vy = v2f[1]
  
     def moure(self, detlaTime, friction=1):
         self.pos.x += self.vx*detlaTime
@@ -122,11 +125,11 @@ class Jugador(Entitat):
         Jugador.power = 0
 
     def compute_collision(self, other):
+        from gameManager import GameManager
         if isinstance(other, Pilota):
             other.tocada_torn = True
-        # TODO
-        # elif isinstance(other, Jugador) and not GameManager.pilota_tocada:
-        #     print('FALTA')
+        elif isinstance(other, Jugador) and (not GameManager.pilota.tocada_torn):
+            print('FALTA') # TODO
         super().compute_collision(other)
 
 class Pilota(Entitat):
@@ -135,5 +138,6 @@ class Pilota(Entitat):
         self.tocada_torn = False
 
     def compute_collision(self, other):
-        # GameManager.pilota_tocada = True
+        self.tocada_torn = True
+
         super().compute_collision(other)

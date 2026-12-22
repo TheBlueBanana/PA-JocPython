@@ -82,7 +82,6 @@ while True:
 
     w.update()
 
-    GameManager.reset_turn()
     
     # Control de fps per evitar l'efecte del lag 
     deltaTime = time.time()-t0
