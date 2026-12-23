@@ -14,6 +14,8 @@ a = np.array([1, 2])
 
 print(np.multiply(a, a))
 
+b = None
+print(a is not None)
 
 
 # f=open("futbol.json", "r", encoding="utf-8")

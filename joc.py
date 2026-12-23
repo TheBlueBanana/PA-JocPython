@@ -46,21 +46,12 @@ while True:
 
     GameManager.run_inputs(IM, wv, deltaTime)
 
-    if keyboard.is_pressed("i"):
-        GameManager.pilota.pos.y += 10*deltaTime
-    if keyboard.is_pressed("j"):
-        GameManager.pilota.pos.x -= 10*deltaTime
-    if keyboard.is_pressed("k"):
-        GameManager.pilota.pos.y -= 10*deltaTime
-    if keyboard.is_pressed("l"):
-        GameManager.pilota.pos.x += 10*deltaTime
-
-    GameManager.test_features()
+    GameManager.test_features(IM, deltaTime)
 
     # Calcular moviments
     GameManager.run_physics(deltaTime)
 
-    GameManager.check_gol()
+    GameManager.check_events()
 
     # REPINTA
     w.delete("all")

@@ -74,6 +74,10 @@ class Entitat:
     def distance(self, other):
         return sqrt((self.pos.x-other.pos.x)**2 + (self.pos.y-other.pos.y)**2)
 
+    def stop(self):
+        self.vx = 0
+        self.vy = 0
+
     def pinta(self, w, wv, deltaTime=0):
         p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
         p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
@@ -127,17 +131,20 @@ class Jugador(Entitat):
     def compute_collision(self, other):
         from gameManager import GameManager
         if isinstance(other, Pilota):
-            other.tocada_torn = True
-        elif isinstance(other, Jugador) and (not GameManager.pilota.tocada_torn):
+            # other.tocada_torn = True
+            other.ultim_toc = self
+        elif isinstance(other, Jugador) and (GameManager.pilota.ultim_toc is None):
             print('FALTA') # TODO
         super().compute_collision(other)
 
 class Pilota(Entitat):
     def __init__(self, x, y, r, color="blue", vx=0, vy=0):
         super().__init__(x, y, r, color, vx, vy)
-        self.tocada_torn = False
+        # self.tocada_torn = False
+        self.ultim_toc = None
 
     def compute_collision(self, other):
-        self.tocada_torn = True
+        # self.tocada_torn = True
+        self.ultim_toc = other
 
         super().compute_collision(other)

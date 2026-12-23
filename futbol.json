@@ -13,8 +13,8 @@
  "equips":{
     "num_jugadors":6,
     "radi_jugador":3,
-    "equip1":{"color":"red","ataca_a_porteria":105},
-    "equip2":{"color":"green","ataca_a_porteria":-5}
+    "equip1":{"color":"red","ataca_a_porteria":102},
+    "equip2":{"color":"green","ataca_a_porteria":-2}
     },
     
 

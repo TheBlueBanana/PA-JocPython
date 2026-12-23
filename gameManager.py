@@ -91,29 +91,90 @@ class GameManager:
                     j.vy *= -1
     
         if (maxv < GameManager.params["stop_speed"]) and GameManager.play_state==0:
-            GameManager.pilota.tocada_torn = False
+            # GameManager.pilota.tocada_torn = False
+            GameManager.pilota.ultim_toc = None
             GameManager.play_state=1
             GameManager.jugadors[GameManager.selected_player].selected = 1
             print('Ara pots jugar')
     
             for j in GameManager.entitats():
-                j.vx = 0
-                j.vy = 0
+                j.stop()
 
+    # gol, fora, corner, etc
     @staticmethod
-    def check_gol():
-        if (GameManager.pilota.pos.x > (GameManager.params["camp"]["amplada"] + GameManager.params["camp"]["porteria"]["amplada"])/2) or (GameManager.pilota.pos.x < (GameManager.params["camp"]["amplada"] - GameManager.params["camp"]["porteria"]["amplada"])/2):
-            return;
-    
+    def check_events():
+
+        # gol
+        if (GameManager.pilota.pos.x < (GameManager.params["camp"]["amplada"] + GameManager.params["camp"]["porteria"]["amplada"])/2) and (GameManager.pilota.pos.x > (GameManager.params["camp"]["amplada"] - GameManager.params["camp"]["porteria"]["amplada"])/2):
+            if GameManager.pilota.pos.y > GameManager.params["equips"]["equip1"]["ataca_a_porteria"]:
+                GameManager.score_jugadors += 1
+                GameManager.initializePlayers()
+                print("GOOL")
+            elif GameManager.pilota.pos.y < GameManager.params["equips"]["equip2"]["ataca_a_porteria"]:
+                GameManager.score_enemics += 1
+                GameManager.initializePlayers()
+                print("GOOL")
+
+        # fora lateral
+        if GameManager.pilota.pos.x < 0:
+            print("fora esquerra")
+            GameManager.pilota.pos.x = 0
+            GameManager.pilota.stop()
+            
+            p = GameManager.get_furthest_player()
+            p.pos.x = -2*GameManager.params["equips"]["radi_jugador"]
+            p.pos.y = GameManager.pilota.pos.y
+            p.stop()
+            
+        elif GameManager.pilota.pos.x > GameManager.params["camp"]["amplada"]:
+            print("fora dret")
+            GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]
+            GameManager.pilota.stop()
+
+            p = GameManager.get_furthest_player()
+            p.pos.x = GameManager.params["camp"]["amplada"] + 2*GameManager.params["equips"]["radi_jugador"]
+            p.pos.y = GameManager.pilota.pos.y
+            p.stop()
+
+            #TODO MOURE JUGADOR
+        # fores amunt
         if GameManager.pilota.pos.y > GameManager.params["equips"]["equip1"]["ataca_a_porteria"]:
-            GameManager.score_jugadors += 1
-            GameManager.initializePlayers()
-            print("GOOL")
+            p = GameManager.get_furthest_player()
+            p.stop()
+            GameManager.pilota.stop()
+            
+            if GameManager.pilota.ultim_toc in GameManager.enemics:
+
+                if GameManager.pilota.pos.x < GameManager.params["camp"]["amplada"]/2:
+                    print("corner esquerra amunt")
+                    GameManager.pilota.pos.x = 0
+                    GameManager.pilota.pos.y = GameManager.params["camp"]["alçada"]
+                else:
+                    print("corner dreta amunt")
+                    GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]
+                    GameManager.pilota.pos.y = GameManager.params["camp"]["alçada"] 
+            else:
+                print("fora amunt")
+                GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]/2
+                GameManager.pilota.pos.y = GameManager.params["camp"]["alçada"]-GameManager.params["camp"]["area_gran"]["alçada"]
         elif GameManager.pilota.pos.y < GameManager.params["equips"]["equip2"]["ataca_a_porteria"]:
-            GameManager.score_enemics += 1
-            GameManager.initializePlayers()
-            print("GOOL")
-        
+            p = GameManager.get_furthest_player()
+            p.stop()
+            GameManager.pilota.stop()
+
+            if GameManager.pilota.ultim_toc in GameManager.jugadors:
+                if GameManager.pilota.pos.x < GameManager.params["camp"]["amplada"]/2:
+                    print("corner esquerra avall")
+                    GameManager.pilota.pos.x = 0
+                    GameManager.pilota.pos.y = 0
+                else:
+                    print("corner dreta avall")
+                    GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]
+                    GameManager.pilota.pos.y = 0 
+            else:
+                print("fora avall") 
+                GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]/2
+                GameManager.pilota.pos.y = GameManager.params["camp"]["area_gran"]["alçada"]
                 
     @staticmethod
     def run_inputs(IM, wv, deltaTime):
@@ -165,9 +226,35 @@ class GameManager:
             GameManager.selected_player = GameManager.selected_player % len(GameManager.jugadors)
             GameManager.jugadors[GameManager.selected_player].selected = 1
 
-        
-    def test_features(IM):
+    @staticmethod
+    def test_features(IM, deltaTime):
         if IM.keyDown("t"):
             for i in GameManager.entitats():
                 i.vx = (random()-.5)*150
                 i.vy = (random()-.5)*150
+        
+        if keyboard.is_pressed("i"):
+            GameManager.pilota.pos.y += 25*deltaTime
+        if keyboard.is_pressed("j"):
+            GameManager.pilota.pos.x -= 25*deltaTime
+        if keyboard.is_pressed("k"):
+            GameManager.pilota.pos.y -= 25*deltaTime
+        if keyboard.is_pressed("l"):
+            GameManager.pilota.pos.x += 25*deltaTime
+
+    @staticmethod
+    def get_furthest_player():
+        
+        # prenem el jugador més llunyà a la pilota
+        designated_player = None
+        l = []
+        if GameManager.pilota.ultim_toc in GameManager.jugadors:
+            l = GameManager.enemics
+        else:
+            l = GameManager.jugadors
+
+        designated_player = l[0]
+        for i in l:
+            if i.distance(GameManager.pilota) > designated_player.distance(GameManager.pilota):
+                designated_player = i
+        return designated_player
