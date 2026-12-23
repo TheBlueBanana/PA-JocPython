@@ -19,9 +19,13 @@
     
 
     "EXTRAS":"des d'aqui",
+    "test_features":true,
     "stop_speed":2,
     "direction_w_speed": 2,
     "max_power":30,
-    "min_power":5
+    "min_power":5,
+    "stadium_buffer":2.5,
+    "fora_dist":2.5,
+    "torn_maquina_delay":2
 }
 

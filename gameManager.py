@@ -3,7 +3,7 @@ from entitats import *
 from camp import *
 from inputManager import *
 
-from math import ceil
+from math import ceil, floor
 
 from random import random
 
@@ -20,7 +20,7 @@ class GameManager:
     entitats = lambda: GameManager.jugadors + GameManager.enemics + [GameManager.pilota];
 
     selected_player = 0
-    player_turn = 0 # 0 player 1 machine # TODO
+    player_turn = 0 # 0 player 1 machine
     play_state = 0 
     # 0: wait
     # 1: select player
@@ -31,6 +31,9 @@ class GameManager:
     score_enemics = 0
     
     pilota_tocada = False
+
+    torn_contrari_delay = 0
+    enemic_designated_player = None
 
     def __init__(self, params):
         GameManager.params = params
@@ -85,16 +88,17 @@ class GameManager:
                     j.moure(deltaTime, GameManager.params["camp"]["coeficient_fregament"])
 
             if (j == GameManager.pilota): continue;
-            if ((j.pos.x < j.r and j.vx<0) or (j.pos.x > GameManager.camp.params["amplada"] - j.r and j.vx>0)):
+            if (j.pos.x + (GameManager.params["stadium_buffer"]-1)*j.r < 0 and j.vx<0) or (j.pos.x > GameManager.camp.params["amplada"] + (GameManager.params["stadium_buffer"]-1)*j.r and j.vx>0):
                     j.vx *= -1
-            if (j.pos.y < j.r and j.vy<0) or (j.pos.y > GameManager.camp.params["alçada"] - j.r and j.vy>0):
+            if (j.pos.y + (GameManager.params["stadium_buffer"]-1)*j.r < 0 and j.vy<0) or (j.pos.y > GameManager.camp.params["alçada"] + (GameManager.params["stadium_buffer"]-1)*j.r and j.vy>0):
                     j.vy *= -1
     
         if (maxv < GameManager.params["stop_speed"]) and GameManager.play_state==0:
             # GameManager.pilota.tocada_torn = False
             GameManager.pilota.ultim_toc = None
             GameManager.play_state=1
-            GameManager.jugadors[GameManager.selected_player].selected = 1
+            if GameManager.player_turn == 0:
+                GameManager.jugadors[GameManager.selected_player].selected = 1
             print('Ara pots jugar')
     
             for j in GameManager.entitats():
@@ -121,8 +125,8 @@ class GameManager:
             GameManager.pilota.pos.x = 0
             GameManager.pilota.stop()
             
-            p = GameManager.get_furthest_player()
-            p.pos.x = -2*GameManager.params["equips"]["radi_jugador"]
+            p = GameManager.get_nearest_player()
+            p.pos.x = -GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
             p.pos.y = GameManager.pilota.pos.y
             p.stop()
             
@@ -131,50 +135,72 @@ class GameManager:
             GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]
             GameManager.pilota.stop()
 
-            p = GameManager.get_furthest_player()
-            p.pos.x = GameManager.params["camp"]["amplada"] + 2*GameManager.params["equips"]["radi_jugador"]
+            p = GameManager.get_nearest_player()
+            p.pos.x = GameManager.params["camp"]["amplada"] + GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
             p.pos.y = GameManager.pilota.pos.y
             p.stop()
 
             #TODO MOURE JUGADOR
         # fores amunt
         if GameManager.pilota.pos.y > GameManager.params["equips"]["equip1"]["ataca_a_porteria"]:
-            p = GameManager.get_furthest_player()
-            p.stop()
-            GameManager.pilota.stop()
             
             if GameManager.pilota.ultim_toc in GameManager.enemics:
+                p = GameManager.get_nearest_player()
+                p.stop()
+                GameManager.pilota.stop()
 
                 if GameManager.pilota.pos.x < GameManager.params["camp"]["amplada"]/2:
                     print("corner esquerra amunt")
                     GameManager.pilota.pos.x = 0
                     GameManager.pilota.pos.y = GameManager.params["camp"]["alçada"]
+
+                    p.pos.x = GameManager.pilota.pos.x - GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
                 else:
                     print("corner dreta amunt")
                     GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]
                     GameManager.pilota.pos.y = GameManager.params["camp"]["alçada"] 
+                    
+                    p.pos.x = GameManager.pilota.pos.x + GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
+                p.pos.y = GameManager.pilota.pos.y + GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
+            
             else:
                 print("fora amunt")
+                GameManager.pilota.stop()
                 GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]/2
                 GameManager.pilota.pos.y = GameManager.params["camp"]["alçada"]-GameManager.params["camp"]["area_gran"]["alçada"]
+
+                for i in GameManager.jugadors:
+                    i.pos.y = min(i.pos.y, GameManager.params["camp"]["alçada"]-GameManager.params["camp"]["area_gran"]["alçada"] - i.r)
+        
         elif GameManager.pilota.pos.y < GameManager.params["equips"]["equip2"]["ataca_a_porteria"]:
-            p = GameManager.get_furthest_player()
-            p.stop()
-            GameManager.pilota.stop()
 
             if GameManager.pilota.ultim_toc in GameManager.jugadors:
+                p = GameManager.get_nearest_player()
+                p.stop()
+                GameManager.pilota.stop()
                 if GameManager.pilota.pos.x < GameManager.params["camp"]["amplada"]/2:
                     print("corner esquerra avall")
                     GameManager.pilota.pos.x = 0
                     GameManager.pilota.pos.y = 0
+
+                    p.pos.x = GameManager.pilota.pos.x - GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
                 else:
                     print("corner dreta avall")
                     GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]
                     GameManager.pilota.pos.y = 0 
+
+                    p.pos.x = GameManager.pilota.pos.x - GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
+                p.pos.y = GameManager.pilota.pos.y - GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
+                
             else:
                 print("fora avall") 
+                GameManager.pilota.stop()
                 GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]/2
                 GameManager.pilota.pos.y = GameManager.params["camp"]["area_gran"]["alçada"]
+                
+                for i in GameManager.enemics:
+                    i.pos.y = max(i.pos.y, GameManager.params["camp"]["area_gran"]["alçada"] + i.r)
+                
                 
     @staticmethod
     def run_inputs(IM, wv, deltaTime):
@@ -188,9 +214,10 @@ class GameManager:
             wv.translateWindow(0,20*deltaTime)
         if keyboard.is_pressed("s"):
             wv.translateWindow(0,-20*deltaTime)
-
-        # for testing
         
+        # Si és el torn de la màquina passem
+        if  GameManager.player_turn == 1:
+            return;
         
         if IM.keyDown("space"):
             if GameManager.play_state == 1:
@@ -206,7 +233,10 @@ class GameManager:
 
             elif GameManager.play_state == 3:
                 print('Launched!')
+                Jugador.power = time.time()
+
                 GameManager.play_state = 0
+                GameManager.player_turn = 1
                 GameManager.jugadors[GameManager.selected_player].launch()
 
         if IM.keyDown("escape"):
@@ -243,7 +273,7 @@ class GameManager:
             GameManager.pilota.pos.x += 25*deltaTime
 
     @staticmethod
-    def get_furthest_player():
+    def get_nearest_player():
         
         # prenem el jugador més llunyà a la pilota
         designated_player = None
@@ -255,6 +285,25 @@ class GameManager:
 
         designated_player = l[0]
         for i in l:
-            if i.distance(GameManager.pilota) > designated_player.distance(GameManager.pilota):
+            if i.distance(GameManager.pilota) < designated_player.distance(GameManager.pilota):
                 designated_player = i
         return designated_player
+
+    @staticmethod
+    def tir_maquina(deltaTime):
+        if GameManager.enemic_designated_player is None:
+            GameManager.enemic_designated_player = GameManager.enemics[floor(random()*len(GameManager.enemics))] 
+
+            GameManager.enemic_designated_player.selected = True
+            Jugador.direction = random()*2*pi
+            GameManager.enemic_designated_player.power = random()*2*pi
+            GameManager.enemic_designated_player.selected = 3
+
+        GameManager.torn_contrari_delay += deltaTime
+        
+        if GameManager.torn_contrari_delay > GameManager.params["torn_maquina_delay"]:
+            GameManager.enemic_designated_player.launch()
+            GameManager.enemic_designated_player = None
+            GameManager.torn_contrari_delay = 0
+            GameManager.play_state = 0
+            GameManager.player_turn = 0

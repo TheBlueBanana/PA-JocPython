@@ -42,3 +42,9 @@ class Camp:
         p2 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + Camp.params["amplada"], Camp.params["punt_inicial"]["y"] + Camp.params["alçada"]/2))
         w.create_oval(p1.x, p1.y, p2.x, p2.y)
 
+        # estadi
+        from gameManager import GameManager
+        p1 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] - GameManager.params["equips"]["radi_jugador"]*GameManager.params["stadium_buffer"], Camp.params["punt_inicial"]["y"] - GameManager.params["equips"]["radi_jugador"]*GameManager.params["stadium_buffer"]))
+        p2 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + Camp.params["amplada"] + GameManager.params["equips"]["radi_jugador"]*GameManager.params["stadium_buffer"], Camp.params["punt_inicial"]["y"] + Camp.params["alçada"] + GameManager.params["equips"]["radi_jugador"]*GameManager.params["stadium_buffer"]))
+        w.create_rectangle(p1.x, p1.y, p2.x, p2.y, dash=(3, 2))
+

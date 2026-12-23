@@ -46,12 +46,17 @@ while True:
 
     GameManager.run_inputs(IM, wv, deltaTime)
 
-    GameManager.test_features(IM, deltaTime)
+    if GameManager.player_turn == 1 and GameManager.play_state > 0:
+        GameManager.tir_maquina(deltaTime)
+
+    if GameManager.params["test_features"]:
+        GameManager.test_features(IM, deltaTime)
 
     # Calcular moviments
     GameManager.run_physics(deltaTime)
 
     GameManager.check_events()
+
 
     # REPINTA
     w.delete("all")

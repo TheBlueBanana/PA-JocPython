@@ -99,6 +99,7 @@ class Jugador(Entitat):
 
     def pinta(self, w, wv, deltaTime=0):
         super().pinta(w, wv, deltaTime)
+
         if self.selected > 0:
             f = (1+sin(time.time()*4)/15) if self.selected == 1 else 1
             p1 = wv.worldToView(VPoint(self.pos.x-self.r*f, self.pos.y+self.r*f))
@@ -113,7 +114,8 @@ class Jugador(Entitat):
 
                 if self.selected == 3:
                     l = (sin(time.time()*Jugador.power_w_speed) + 1)/2.5 + 1.5 + self.r
-
+                if Jugador.power != 0:
+                    l = (sin(Jugador.power*Jugador.power_w_speed) + 1)/2.5 + 1.5 + self.r
 
                 # p = 2.5 if self.selected ==2 else time.time()%(2) + 2
                 p1 = wv.worldToView(VPoint(self.pos.x + self.r*cos(f), self.pos.y+self.r*sin(f)))
@@ -122,8 +124,8 @@ class Jugador(Entitat):
 
 
     def launch(self):
-        self.vx += (Jugador.min_power+(Jugador.max_power-Jugador.min_power)*(sin(time.time()*Jugador.power_w_speed) + 1)/2)*cos(Jugador.direction*Jugador.direction_w_speed)
-        self.vy += (Jugador.min_power+(Jugador.max_power-Jugador.min_power)*(sin(time.time()*Jugador.power_w_speed) + 1)/2)*sin(Jugador.direction*Jugador.direction_w_speed)
+        self.vx += (Jugador.min_power+(Jugador.max_power-Jugador.min_power)*(sin(Jugador.power*Jugador.power_w_speed) + 1)/2)*cos(Jugador.direction*Jugador.direction_w_speed)
+        self.vy += (Jugador.min_power+(Jugador.max_power-Jugador.min_power)*(sin(Jugador.power*Jugador.power_w_speed) + 1)/2)*sin(Jugador.direction*Jugador.direction_w_speed)
         self.selected = 0
         Jugador.direction = -1
         Jugador.power = 0
