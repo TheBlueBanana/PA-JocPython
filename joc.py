@@ -44,15 +44,7 @@ deltaTime = GameManager.fps
 
 while True:
 
-    
-    if keyboard.is_pressed("d"):
-        wv.translateWindow(20*deltaTime,0)
-    if keyboard.is_pressed("a"):
-        wv.translateWindow(-20*deltaTime,0)
-    if keyboard.is_pressed("w"):
-        wv.translateWindow(0,20*deltaTime)
-    if keyboard.is_pressed("s"):
-        wv.translateWindow(0,-20*deltaTime)
+    GameManager.run_inputs(IM, wv, deltaTime)
 
     if keyboard.is_pressed("i"):
         GameManager.pilota.pos.y += 10*deltaTime
@@ -63,7 +55,7 @@ while True:
     if keyboard.is_pressed("l"):
         GameManager.pilota.pos.x += 10*deltaTime
 
-    GameManager.run_inputs(IM)
+    GameManager.test_features()
 
     # Calcular moviments
     GameManager.run_physics(deltaTime)

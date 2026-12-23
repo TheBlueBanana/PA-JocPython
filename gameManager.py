@@ -116,15 +116,20 @@ class GameManager:
         
                 
     @staticmethod
-    def run_inputs(IM):
-        
+    def run_inputs(IM, wv, deltaTime):
+            
         # INPUT
+        if keyboard.is_pressed("d"):
+            wv.translateWindow(20*deltaTime,0)
+        if keyboard.is_pressed("a"):
+            wv.translateWindow(-20*deltaTime,0)
+        if keyboard.is_pressed("w"):
+            wv.translateWindow(0,20*deltaTime)
+        if keyboard.is_pressed("s"):
+            wv.translateWindow(0,-20*deltaTime)
 
         # for testing
-        if IM.keyDown("t"):
-            for i in GameManager.entitats():
-                i.vx = (random()-.5)*150
-                i.vy = (random()-.5)*150
+        
         
         if IM.keyDown("space"):
             if GameManager.play_state == 1:
@@ -161,3 +166,8 @@ class GameManager:
             GameManager.jugadors[GameManager.selected_player].selected = 1
 
         
+    def test_features(IM):
+        if IM.keyDown("t"):
+            for i in GameManager.entitats():
+                i.vx = (random()-.5)*150
+                i.vy = (random()-.5)*150
