@@ -37,8 +37,13 @@ class Entitat:
             ny = self.pos.y-other.pos.y
             module = sqrt(nx**2 + ny**2)
 
-            self.pos.x = other.pos.x + nx*(self.r + other.r)/module
-            self.pos.y = other.pos.y + ny*(self.r + other.r)/module
+            try:
+                self.pos.x = other.pos.x + nx*(self.r + other.r)/module
+                self.pos.y = other.pos.y + ny*(self.r + other.r)/module
+            except:
+                print(f'ERROR: Module = 0')
+                self.pos.x = other.pos.x + nx*(self.r + other.r)
+                self.pos.y = other.pos.y + ny*(self.r + other.r)
 
         import numpy as np
         areaSelf = self.area()
@@ -79,10 +84,15 @@ class Entitat:
         self.vy = 0
 
     def pinta(self, w, wv, deltaTime=0):
-        p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
-        p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
-        w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=self.color, width=0)
-
+        try:
+            p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
+            p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
+            w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=self.color, width=0)
+        except:
+            print('A')
+            print(self.pos.x)
+            print(self.pos.y)
+            print(self.r)
 class Jugador(Entitat):
     direction_w_speed = 1
     power_w_speed = 5

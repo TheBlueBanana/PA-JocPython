@@ -13,7 +13,7 @@
  "equips":{
     "num_jugadors":6,
     "radi_jugador":3,
-    "equip1":{"color":"red","ataca_a_porteria":102},
+    "equip1":{"color":"brown","ataca_a_porteria":102},
     "equip2":{"color":"green","ataca_a_porteria":-2}
     },
     
@@ -26,6 +26,9 @@
     "min_power":5,
     "stadium_buffer":2.5,
     "fora_dist":2.5,
-    "torn_maquina_delay":2
+    "torn_maquina_delay":2,
+    "enemy_dir_error": 0.4,
+    "enemy_rand_select": 0.3,
+    "enemy_rand_power": 0.3
 }
 
