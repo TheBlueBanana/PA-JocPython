@@ -6,7 +6,7 @@
     "radi_centre":10,
     "area_gran":{"amplada":45,"alçada":20},
     "area_petita":{"amplada":20,"alçada":12},
-    "porteria":{"amplada":15,"alçada":10}
+    "porteria":{"amplada":15,"alçada":5}
 },
  "zoom":[100,120],
  "radi_pilota":2,
@@ -19,16 +19,21 @@
     
 
     "EXTRAS":"des d'aqui",
-    "test_features":true,
+    "fps": 60,
+    "test_features_on":true,
     "stop_speed":2,
-    "direction_w_speed": 2,
-    "max_power":30,
-    "min_power":5,
+    
+    "direction_w_speed": 3,
+    "throw_arrow_length" : 3,
+    "power_arrow_length_var" : 1.2,
+    "max_power":40,
+    "min_power":10,
+
     "stadium_buffer":2.5,
     "fora_dist":2.5,
     "torn_maquina_delay":2,
-    "enemy_dir_error": 0.4,
-    "enemy_rand_select": 0.3,
-    "enemy_rand_power": 0.3
+    "enemy_dir_error": 0.2,
+    "enemy_rand_select": 0.5,
+    "enemy_rand_power": 0.1
 }
 

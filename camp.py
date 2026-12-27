@@ -32,6 +32,15 @@ class Camp:
         p2 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + (Camp.params["amplada"] + Camp.params["area_petita"]["amplada"])/2, Camp.params["punt_inicial"]["y"] + Camp.params["alçada"] - Camp.params["area_petita"]["alçada"]))
         w.create_rectangle(p1.x, p1.y, p2.x, p2.y)
 
+        #porteries
+        p1 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + (Camp.params["amplada"] - Camp.params["porteria"]["amplada"])/2, Camp.params["punt_inicial"]["y"]))
+        p2 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + (Camp.params["amplada"] + Camp.params["porteria"]["amplada"])/2, Camp.params["punt_inicial"]["y"] - Camp.params["porteria"]["alçada"]))
+        w.create_rectangle(p1.x, p1.y, p2.x, p2.y)
+
+        p1 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + (Camp.params["amplada"] - Camp.params["porteria"]["amplada"])/2, Camp.params["punt_inicial"]["y"] + Camp.params["alçada"]))
+        p2 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + (Camp.params["amplada"] + Camp.params["porteria"]["amplada"])/2, Camp.params["punt_inicial"]["y"] + Camp.params["alçada"] + Camp.params["porteria"]["alçada"]))
+        w.create_rectangle(p1.x, p1.y, p2.x, p2.y)
+
         # cercle
         p1 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + Camp.params["amplada"]/2 + Camp.params["radi_centre"], Camp.params["punt_inicial"]["y"] + Camp.params["alçada"]/2 + Camp.params["radi_centre"]))
         p2 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + Camp.params["amplada"]/2 - Camp.params["radi_centre"], Camp.params["punt_inicial"]["y"] + Camp.params["alçada"]/2 - Camp.params["radi_centre"]))

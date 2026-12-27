@@ -95,59 +95,61 @@ class Entitat:
             print(self.r)
 class Jugador(Entitat):
     direction_w_speed = 1
+    throw_arrow_length = 2
+    power_arrow_length_var = 0.5
     power_w_speed = 5
     max_power = 50
     min_power = 20
+
     direction = -1
     power = 0
 
-    def __init__(self, x, y, r, color="blue", vx=0, vy=0):
-        self.pos = WPoint(x, y)
-        self.r, self.color, self.vx, self.vy = r, color, vx, vy
+    def __init__(self, x, y, r, color="blue", vx=0, vy=0): 
         super().__init__(x, y, r, color, vx, vy)
         self.selected = 0 # 0: unselected, 1: selection, 2: direction, 3: power
 
     def pinta(self, w, wv, deltaTime=0):
         super().pinta(w, wv, deltaTime)
 
-        if self.selected > 0:
-            f = (1+sin(time.time()*4)/15) if self.selected == 1 else 1
-            p1 = wv.worldToView(VPoint(self.pos.x-self.r*f, self.pos.y+self.r*f))
-            p2 = wv.worldToView(VPoint(self.pos.x + self.r*f, self.pos.y-self.r*f))
+        if self.selected > 0: 
+            p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
+            p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
 
             w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=None, outline="red", width=2)
 
             if self.selected > 1:
-                f = time.time()%2*pi if self.selected==2 else Jugador.direction
-                f*= Jugador.direction_w_speed
-                l = 1.5 + self.r
+                f = (time.time() if self.selected==2 else Jugador.direction)*Jugador.direction_w_speed
 
-                if self.selected == 3:
-                    l = (sin(time.time()*Jugador.power_w_speed) + 1)/2.5 + 1.5 + self.r
-                if Jugador.power != 0:
-                    l = (sin(Jugador.power*Jugador.power_w_speed) + 1)/2.5 + 1.5 + self.r
+                l = Jugador.throw_arrow_length + self.r
 
-                # p = 2.5 if self.selected ==2 else time.time()%(2) + 2
+                pw = Jugador.power if (Jugador.power != 0) else time.time()
+                if Jugador.power != 0 or self.selected == 3:
+                    l = (sin(pw*Jugador.power_w_speed) + 1)*Jugador.throw_arrow_length*Jugador.power_arrow_length_var/2  + Jugador.throw_arrow_length + self.r
+ 
                 p1 = wv.worldToView(VPoint(self.pos.x + self.r*cos(f), self.pos.y+self.r*sin(f)))
                 p2 = wv.worldToView(VPoint(self.pos.x + l*cos(f), self.pos.y+l*sin(f)))
                 w.create_line(p1.x, p1.y, p2.x, p2.y, arrow=tk.LAST)
 
 
     def launch(self):
-        self.vx += (Jugador.min_power+(Jugador.max_power-Jugador.min_power)*(sin(Jugador.power*Jugador.power_w_speed) + 1)/2)*cos(Jugador.direction*Jugador.direction_w_speed)
-        self.vy += (Jugador.min_power+(Jugador.max_power-Jugador.min_power)*(sin(Jugador.power*Jugador.power_w_speed) + 1)/2)*sin(Jugador.direction*Jugador.direction_w_speed)
+        pw = (Jugador.min_power+(Jugador.max_power-Jugador.min_power)*(sin(Jugador.power*Jugador.power_w_speed) + 1)/2)
+        self.vx += pw*cos(Jugador.direction*Jugador.direction_w_speed)
+        self.vy += pw*sin(Jugador.direction*Jugador.direction_w_speed)
         self.selected = 0
         Jugador.direction = -1
         Jugador.power = 0
 
     def compute_collision(self, other):
-        from gameManager import GameManager
-        if isinstance(other, Pilota):
-            # other.tocada_torn = True
-            other.ultim_toc = self
-        elif isinstance(other, Jugador) and (GameManager.pilota.ultim_toc is None):
-            print('FALTA') # TODO
         super().compute_collision(other)
+        
+        from gameManager import GameManager
+        if isinstance(other, Pilota): 
+            other.ultim_toc = self
+        elif isinstance(other, Jugador) and (GameManager.pilota.ultim_toc is None) and not ((other in GameManager.jugadors and self in GameManager.jugadors) or (other in GameManager.enemics and self in GameManager.enemics)):
+            print('FALTA')
+
+
+            
 
 class Pilota(Entitat):
     def __init__(self, x, y, r, color="blue", vx=0, vy=0):

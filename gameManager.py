@@ -3,7 +3,7 @@ from entitats import *
 from camp import *
 from inputManager import *
 
-from math import ceil, floor, acos, atan
+from math import ceil, floor, asin, atan
 
 from random import random
 
@@ -17,7 +17,7 @@ class GameManager:
     
     jugadors =  []
     enemics = []
-    entitats = lambda: GameManager.jugadors + GameManager.enemics + [GameManager.pilota];
+    entitats = lambda: [GameManager.pilota] + GameManager.jugadors + GameManager.enemics;
 
     selected_player = 0
     player_turn = 0 # 0 player 1 machine
@@ -41,11 +41,6 @@ class GameManager:
         GameManager.camp = Camp(params["camp"])
         
         GameManager.initializePlayers()
-
-        # Jugador.direction_w_speed = params["direction_w_speed"]
-        # Jugador.max_power = params["max_power"]
-        # Jugador.min_power = params["min_power"]
-    
 
         return;    
 
@@ -137,8 +132,7 @@ class GameManager:
             p.pos.x = GameManager.params["camp"]["amplada"] + GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
             p.pos.y = GameManager.pilota.pos.y
             GameManager.fora_reset(p)
-
-            #TODO MOURE JUGADOR
+ 
         # fores amunt
         if GameManager.pilota.pos.y > GameManager.params["equips"]["equip1"]["ataca_a_porteria"]:
             
@@ -243,7 +237,7 @@ class GameManager:
 
             elif GameManager.play_state == 2:
                 print('select power')
-                Jugador.direction = time.time() %2*pi
+                Jugador.direction = time.time()
                 GameManager.play_state = 3
                 GameManager.jugadors[GameManager.selected_player].selected = 3
 
@@ -318,8 +312,8 @@ class GameManager:
 
             theta = atan(dy/dx) + (0 if dx>0 else pi) 
             
-            Jugador.direction = theta + random()*GameManager.params["enemy_dir_error"]
-            GameManager.enemic_designated_player.power = GameManager.enemic_designated_player.distance(GameManager.pilota)/GameManager.params["camp"]["amplada"] + random()*GameManager.params["enemy_rand_power"]
+            Jugador.direction = (theta + random()*GameManager.params["enemy_dir_error"])/Jugador.direction_w_speed
+            Jugador.power = asin(min(1, GameManager.enemic_designated_player.distance(GameManager.pilota)/GameManager.params["camp"]["amplada"] + (random()-0.5)*GameManager.params["enemy_rand_power"])) / Jugador.power_w_speed
             GameManager.enemic_designated_player.selected = 3
 
         GameManager.torn_contrari_delay += deltaTime

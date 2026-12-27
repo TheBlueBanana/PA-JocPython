@@ -2,6 +2,7 @@ import tkinter as tk
 import time
 import json
 import numpy as np
+from math import acos
 
 # CONSTANTS
 
@@ -9,13 +10,10 @@ fps = 1/60
 W_PANTALLA = 700
 H_PANTALLA = 600
 
-print(5.6%4)
-a = np.array([1, 2])
-
-print(np.multiply(a, a))
-
-b = None
-print(a is not None)
+f=open("futbol.json", "r", encoding="utf-8")
+params = json.load(f)
+print("camp" in params.keys())
+print(acos(3))
 
 
 # f=open("futbol.json", "r", encoding="utf-8")

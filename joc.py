@@ -16,6 +16,10 @@ from camp import *
 from inputManager import *
 from gameManager import *
 
+# TODO TODO TODO 
+# clean variables
+# FALTES
+
 
 f=open("futbol.json", "r", encoding="utf-8")
 params = json.load(f)
@@ -25,6 +29,20 @@ print(params)
 GM = GameManager(params) 
 W_PANTALLA = 600
 H_PANTALLA = W_PANTALLA*params["zoom"][1]/params["zoom"][0] # conservar aspect ratio
+
+# posar constants extras a lloc
+constants = {"test_features":True}
+for i in constants.keys():
+    if not (i in params.keys()):
+        params[i] = constants[i]
+
+# assignar constants
+for i in params.keys():
+    for j in [Jugador]:
+        if hasattr(j, i):
+            setattr(j, i, params[i]) 
+
+
 
 tkobj=tk.Tk() # tk object
 w=tk.Canvas(tkobj, width=W_PANTALLA, height=H_PANTALLA) # window
@@ -49,7 +67,7 @@ while True:
     if GameManager.player_turn == 1 and GameManager.play_state > 0:
         GameManager.tir_maquina(deltaTime)
 
-    if GameManager.params["test_features"]:
+    if GameManager.params["test_features_on"]:
         GameManager.test_features(IM, deltaTime)
 
     # Calcular moviments
