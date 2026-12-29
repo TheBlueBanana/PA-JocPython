@@ -18,7 +18,8 @@ from gameManager import *
 
 # TODO TODO TODO 
 # clean variables
-# FALTES
+# Millorar marcador
+# animació que et digui faltes i tal
 
 
 f=open("futbol.json", "r", encoding="utf-8")
@@ -83,7 +84,7 @@ while True:
     for j in GameManager.entitats():
         j.pinta(w, wv, deltaTime);
 
-    w.create_text(100, 20, text=f'fps:{round(1/(max(GameManager.fps, deltaTime)), 2)}', width="2c")
+    # w.create_text(100, 20, text=f'fps:{round(1/(max(GameManager.fps, deltaTime)), 2)}', width="2c")
     w.create_text(W_PANTALLA/2, 30, text = f'{GameManager.score_jugadors} - {GameManager.score_enemics}')
 
     w.update()

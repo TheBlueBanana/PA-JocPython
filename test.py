@@ -13,7 +13,8 @@ H_PANTALLA = 600
 f=open("futbol.json", "r", encoding="utf-8")
 params = json.load(f)
 print("camp" in params.keys())
-print(acos(3))
+a = 1
+print(params["fps" if a==2 else "min_power"])
 
 
 # f=open("futbol.json", "r", encoding="utf-8")

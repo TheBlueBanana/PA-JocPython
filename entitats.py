@@ -22,28 +22,12 @@ class Entitat:
         self.r, self.color, self.vx, self.vy = r, color, vx, vy
 
     def is_colliding(self, other):
-        if self.distance(other) > (self.r + other.r):
-            return False
-
-         # TODO acabar edge cases
-        
-        return  True
+        return self.distance(other) < (self.r + other.r)
 
     # computem la col·lisió tenint en compte moments d'inèrcia 
     def compute_collision(self, other):
         
-        if self.distance(other) < (self.r + other.r):
-            nx = self.pos.x-other.pos.x
-            ny = self.pos.y-other.pos.y
-            module = sqrt(nx**2 + ny**2)
-
-            try:
-                self.pos.x = other.pos.x + nx*(self.r + other.r)/module
-                self.pos.y = other.pos.y + ny*(self.r + other.r)/module
-            except:
-                print(f'ERROR: Module = 0')
-                self.pos.x = other.pos.x + nx*(self.r + other.r)
-                self.pos.y = other.pos.y + ny*(self.r + other.r)
+        self.move_away_from(other, self.r + other.r)
 
         import numpy as np
         areaSelf = self.area()
@@ -93,13 +77,31 @@ class Entitat:
             print(self.pos.x)
             print(self.pos.y)
             print(self.r)
+
+    def move_away_from(self, other, dist):
+        if self.distance(other) < dist:
+            nx = self.pos.x-other.pos.x
+            ny = self.pos.y-other.pos.y
+            module = sqrt(nx**2 + ny**2)
+
+            try:
+                self.pos.x = other.pos.x + nx*dist/module
+                self.pos.y = other.pos.y + ny*dist/module
+            except:
+                print(f'ERROR: Module = 0')
+                self.pos.x = other.pos.x + nx*dist
+                self.pos.y = other.pos.y + ny*dist
 class Jugador(Entitat):
+    circle_animation_speed = 3.1415
     direction_w_speed = 1
     throw_arrow_length = 2
     power_arrow_length_var = 0.5
     power_w_speed = 5
     max_power = 50
     min_power = 20
+
+    falta_dist_jug=2
+    falta_dist_pilota=1
 
     direction = -1
     power = 0
@@ -115,7 +117,7 @@ class Jugador(Entitat):
             p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
             p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
 
-            w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=None, outline="red", width=2)
+            w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=None, outline="red", width=2.5 + sin(time.time()*Jugador.circle_animation_speed)/2)
 
             if self.selected > 1:
                 f = (time.time() if self.selected==2 else Jugador.direction)*Jugador.direction_w_speed
@@ -147,6 +149,12 @@ class Jugador(Entitat):
             other.ultim_toc = self
         elif isinstance(other, Jugador) and (GameManager.pilota.ultim_toc is None) and not ((other in GameManager.jugadors and self in GameManager.jugadors) or (other in GameManager.enemics and self in GameManager.enemics)):
             print('FALTA')
+            if GameManager.player_turn == 1: # girat perquè el torn es passa en fer el llançament, no en parar
+                en = self if self in GameManager.enemics else other
+                GameManager.falta(en)
+            else:
+                jug = self if self in GameManager.jugadors else other
+                GameManager.falta(jug)
 
 
             
@@ -161,4 +169,4 @@ class Pilota(Entitat):
         # self.tocada_torn = True
         self.ultim_toc = other
 
-        super().compute_collision(other)
+        other.compute_collision(self)

@@ -23,16 +23,21 @@
     "test_features_on":true,
     "stop_speed":2,
     
+    "circle_animation_speed": 4,
     "direction_w_speed": 3,
-    "throw_arrow_length" : 3,
-    "power_arrow_length_var" : 1.2,
-    "max_power":40,
+    "throw_arrow_length" : 4,
+    "power_arrow_length_var" : 2.2,
+    "power_w_speed":3,
+    "max_power":45,
     "min_power":10,
+
+    "falta_dist_jug":4.5,
+    "falta_dist_pilota":2.5,
 
     "stadium_buffer":2.5,
     "fora_dist":2.5,
     "torn_maquina_delay":2,
-    "enemy_dir_error": 0.2,
+    "enemy_dir_error": 0.1,
     "enemy_rand_select": 0.5,
     "enemy_rand_power": 0.1
 }

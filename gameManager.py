@@ -200,6 +200,24 @@ class GameManager:
                     i.pos.y = max(i.pos.y, GameManager.params["camp"]["area_gran"]["alçada"] + i.r)
 
     @staticmethod
+    def falta(afectat):
+        for i in GameManager.entitats(): 
+            if i == afectat or i == GameManager.pilota:
+                continue;
+            if afectat.distance(i) < Jugador.falta_dist_jug*afectat.r:
+                i.move_away_from(afectat, Jugador.falta_dist_jug*afectat.r)
+
+        dx = GameManager.params["camp"]["amplada"]/2 - afectat.pos.x
+        dy = GameManager.params["equips"]["equip1" if afectat in GameManager.jugadors else "equip2"]["ataca_a_porteria"] - afectat.pos.y
+
+        module = sqrt(dx**2 + dy**2)
+        
+        GameManager.pilota.pos.x = afectat.pos.x + dx*Jugador.falta_dist_pilota*afectat.r/module
+        GameManager.pilota.pos.y = afectat.pos.y + dy*Jugador.falta_dist_pilota*afectat.r/module
+
+        GameManager.fora_reset(afectat)
+
+    @staticmethod
     def fora_reset(designated_player):
         for i in GameManager.entitats():
             i.stop()
@@ -310,8 +328,10 @@ class GameManager:
             dx = GameManager.pilota.pos.x - GameManager.enemic_designated_player.pos.x
             dy = GameManager.pilota.pos.y - GameManager.enemic_designated_player.pos.y
 
-            theta = atan(dy/dx) + (0 if dx>0 else pi) 
-            
+            if (dx != 0):
+                theta = atan(dy/dx) + (0 if dx>0 else pi) 
+            else:
+                theta = pi/2 if dy >0 else -pi/2
             Jugador.direction = (theta + random()*GameManager.params["enemy_dir_error"])/Jugador.direction_w_speed
             Jugador.power = asin(min(1, GameManager.enemic_designated_player.distance(GameManager.pilota)/GameManager.params["camp"]["amplada"] + (random()-0.5)*GameManager.params["enemy_rand_power"])) / Jugador.power_w_speed
             GameManager.enemic_designated_player.selected = 3
