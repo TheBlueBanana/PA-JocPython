@@ -2,6 +2,7 @@ import keyboard
 from entitats import *
 from camp import *
 from inputManager import *
+from animator import *
 
 from math import ceil, floor, asin, atan
 
@@ -35,10 +36,14 @@ class GameManager:
     torn_contrari_delay = 0
     enemic_designated_player = None
 
+    animation = None
+
     def __init__(self, params):
         GameManager.params = params
 
         GameManager.camp = Camp(params["camp"])
+
+        GameManager.animation = Animacio("", params["W_PANTALLA"], params["H_PANTALLA"], params["text_anim_speed"])
         
         GameManager.initializePlayers()
 
@@ -108,15 +113,21 @@ class GameManager:
             if GameManager.pilota.pos.y > GameManager.params["equips"]["equip1"]["ataca_a_porteria"]:
                 GameManager.score_jugadors += 1
                 GameManager.initializePlayers()
+                
                 print("GOOL")
+                GameManager.animation.reset("Gol!")
             elif GameManager.pilota.pos.y < GameManager.params["equips"]["equip2"]["ataca_a_porteria"]:
                 GameManager.score_enemics += 1
                 GameManager.initializePlayers()
+
                 print("GOOL")
+                GameManager.animation.reset("Gol!")
 
         # fora lateral
         if GameManager.pilota.pos.x < 0:
             # print("fora esquerra")
+            GameManager.animation.reset("Fora!")
+            
             GameManager.pilota.pos.x = 0 
             
             p = GameManager.get_nearest_player()
@@ -126,6 +137,8 @@ class GameManager:
             
         elif GameManager.pilota.pos.x > GameManager.params["camp"]["amplada"]:
             # print("fora dret")
+            GameManager.animation.reset("Fora!")
+
             GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"] 
 
             p = GameManager.get_nearest_player()
@@ -137,6 +150,8 @@ class GameManager:
         if GameManager.pilota.pos.y > GameManager.params["equips"]["equip1"]["ataca_a_porteria"]:
             
             if GameManager.pilota.ultim_toc in GameManager.enemics:
+                GameManager.animation.reset("Corner!")
+
                 p = GameManager.get_nearest_player()            
                 GameManager.fora_reset(p)
 
@@ -156,7 +171,9 @@ class GameManager:
                 p.pos.y = GameManager.pilota.pos.y + GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
             
             else:
+                GameManager.animation.reset("Fora!")
                 # print("fora amunt")
+
                 p = GameManager.get_nearest_player()    
                 GameManager.fora_reset(p)
                 GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]/2
@@ -171,6 +188,8 @@ class GameManager:
         elif GameManager.pilota.pos.y < GameManager.params["equips"]["equip2"]["ataca_a_porteria"]:
 
             if GameManager.pilota.ultim_toc in GameManager.jugadors:
+                GameManager.animation.reset("Corner!")
+
                 p = GameManager.get_nearest_player()
                 GameManager.fora_reset(p) 
                 if GameManager.pilota.pos.x < GameManager.params["camp"]["amplada"]/2:
@@ -188,7 +207,9 @@ class GameManager:
                 p.pos.y = GameManager.pilota.pos.y - GameManager.params["fora_dist"]*GameManager.params["equips"]["radi_jugador"]
                 
             else:
+                GameManager.animation.reset("Fora!")
                 # print("fora avall") 
+
                 p = GameManager.get_nearest_player()    
                 GameManager.fora_reset(p)
                 GameManager.pilota.pos.x = GameManager.params["camp"]["amplada"]/2
@@ -201,6 +222,8 @@ class GameManager:
 
     @staticmethod
     def falta(afectat):
+        GameManager.animation.reset("Falta!")
+        
         for i in GameManager.entitats(): 
             if i == afectat or i == GameManager.pilota:
                 continue;

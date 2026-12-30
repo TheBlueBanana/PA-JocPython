@@ -24,9 +24,9 @@
     "stop_speed":2,
     
     "circle_animation_speed": 4,
-    "direction_w_speed": 3,
-    "throw_arrow_length" : 4,
-    "power_arrow_length_var" : 2.2,
+    "direction_w_speed": 4,
+    "throw_arrow_length" : 3,
+    "power_arrow_length_var" : 1.6,
     "power_w_speed":3,
     "max_power":45,
     "min_power":10,
@@ -39,6 +39,8 @@
     "torn_maquina_delay":2,
     "enemy_dir_error": 0.1,
     "enemy_rand_select": 0.5,
-    "enemy_rand_power": 0.1
+    "enemy_rand_power": 0.1,
+
+    "text_anim_speed":1
 }
 

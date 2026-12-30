@@ -1,6 +1,7 @@
 # Versió 0.2
 
 import tkinter as tk
+import tkinter.font as ft
 import time
 from math import pi, cos, sin
 import json
@@ -15,6 +16,7 @@ from entitats import *
 from camp import *
 from inputManager import *
 from gameManager import *
+from animator import * 
 
 # TODO TODO TODO 
 # clean variables
@@ -27,9 +29,16 @@ params = json.load(f)
 print(params)
 
 # CONSTANTS
-GM = GameManager(params) 
-W_PANTALLA = 600
+if "W_PANTALLA" not in params.keys():
+    W_PANTALLA = 600
+else:
+    W_PANTALLA = params["W_PANTALLA"]
+
 H_PANTALLA = W_PANTALLA*params["zoom"][1]/params["zoom"][0] # conservar aspect ratio
+
+# per passar al GM
+params["W_PANTALLA"] = W_PANTALLA
+params["H_PANTALLA"] = H_PANTALLA
 
 # posar constants extras a lloc
 constants = {"test_features":True}
@@ -43,6 +52,9 @@ for i in params.keys():
         if hasattr(j, i):
             setattr(j, i, params[i]) 
 
+# ara creem el controlador
+GM = GameManager(params) 
+IM = InputManager("space", "right arrow", "left arrow", "up arrow", "down arrow", "escape", "t")
 
 
 tkobj=tk.Tk() # tk object
@@ -56,7 +68,6 @@ wv = WorldView(WPoint(params["camp"]["punt_inicial"]["x"], params["camp"]["punt_
 
 
 
-IM = InputManager("space", "right arrow", "left arrow", "up arrow", "down arrow", "escape", "t")
 
 t0 = time.time()
 deltaTime = GameManager.fps
@@ -85,7 +96,11 @@ while True:
         j.pinta(w, wv, deltaTime);
 
     # w.create_text(100, 20, text=f'fps:{round(1/(max(GameManager.fps, deltaTime)), 2)}', width="2c")
-    w.create_text(W_PANTALLA/2, 30, text = f'{GameManager.score_jugadors} - {GameManager.score_enemics}')
+    GameManager.animation.pinta(w, deltaTime)
+
+    w.create_text(W_PANTALLA/2, 30, text = f'{GameManager.score_jugadors} - {GameManager.score_enemics}', font=ft.Font(family='Helvetica',
+        size=20, weight='bold'))
+    
 
     w.update()
 
