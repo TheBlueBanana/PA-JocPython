@@ -43,7 +43,7 @@ class GameManager:
 
         GameManager.camp = Camp(params["camp"])
 
-        GameManager.animation = Animacio("", params["W_PANTALLA"], params["H_PANTALLA"], params["text_anim_speed"])
+        GameManager.animation = Animacio("Comença!", params["W_PANTALLA"], params["H_PANTALLA"], params["text_anim_speed"])
         
         GameManager.initializePlayers()
 
@@ -258,13 +258,24 @@ class GameManager:
             
         # INPUT
         if keyboard.is_pressed("d"):
-            wv.translateWindow(20*deltaTime,0)
+            wv.translateWindow(GameManager.params["cam_speed"]*deltaTime,0)
         if keyboard.is_pressed("a"):
-            wv.translateWindow(-20*deltaTime,0)
+            wv.translateWindow(-GameManager.params["cam_speed"]*deltaTime,0)
         if keyboard.is_pressed("w"):
-            wv.translateWindow(0,20*deltaTime)
+            wv.translateWindow(0,GameManager.params["cam_speed"]*deltaTime)
         if keyboard.is_pressed("s"):
-            wv.translateWindow(0,-20*deltaTime)
+            wv.translateWindow(0,-GameManager.params["cam_speed"]*deltaTime)
+
+        # RESET
+        if IM.keyDown("r"):
+            GameManager.initializePlayers()
+            GameManager.score_enemics = 0
+            GameManager.score_jugadors = 0
+            GameManager.animation.reset("Comença!")
+
+        
+        if GameManager.params["test_features_on"]:
+            GameManager.test_features(IM, deltaTime)
         
         # Si és el torn de la màquina passem
         if  GameManager.player_turn == 1:
@@ -356,7 +367,10 @@ class GameManager:
             else:
                 theta = pi/2 if dy >0 else -pi/2
             Jugador.direction = (theta + random()*GameManager.params["enemy_dir_error"])/Jugador.direction_w_speed
-            Jugador.power = asin(min(1, GameManager.enemic_designated_player.distance(GameManager.pilota)/GameManager.params["camp"]["amplada"] + (random()-0.5)*GameManager.params["enemy_rand_power"])) / Jugador.power_w_speed
+            pw = GameManager.enemic_designated_player.distance(GameManager.pilota)/GameManager.camp.params["amplada"] + (random()-0.5)*GameManager.params["enemy_rand_power"]
+            pw = min(1, max(-1, pw))
+            # print(f'power = {pw}')
+            Jugador.power = asin(pw) / Jugador.power_w_speed
             GameManager.enemic_designated_player.selected = 3
 
         GameManager.torn_contrari_delay += deltaTime
@@ -376,3 +390,25 @@ class GameManager:
                 continue;
             if GameManager.enemic_designated_player.distance(GameManager.pilota) > i.distance(GameManager.pilota):
                 GameManager.enemic_designated_player = i
+
+    @staticmethod
+    def repinta(w, wv, deltaTime):
+        w.delete("all")
+        
+        p1 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] - Camp.params["amplada"]*10, Camp.params["punt_inicial"]["y"] - Camp.params["alçada"]*10))
+        p2 = wv.worldToView(WPoint(Camp.params["punt_inicial"]["x"] + Camp.params["amplada"]*10, Camp.params["punt_inicial"]["y"] + Camp.params["alçada"]*10))        
+        w.create_rectangle(p1.x, p1.y, p2.x, p2.y, fill="white")
+
+        GameManager.camp.pinta(w, wv)
+    
+        for j in GameManager.entitats():
+            j.pinta(w, wv, deltaTime);
+    
+        # w.create_text(100, 20, text=f'fps:{round(1/(max(GameManager.fps, deltaTime)), 2)}', width="2c")
+        GameManager.animation.pinta(w, deltaTime)
+    
+        w.create_text(GameManager.params["W_PANTALLA"]/2, 30, text = f'{GameManager.score_jugadors} - {GameManager.score_enemics}', font=ft.Font(family='Helvetica',
+            size=20, weight='bold'))
+        
+    
+        w.update()

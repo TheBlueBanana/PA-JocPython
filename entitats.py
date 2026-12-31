@@ -114,8 +114,8 @@ class Jugador(Entitat):
         super().pinta(w, wv, deltaTime)
 
         if self.selected > 0: 
-            p1 = wv.worldToView(VPoint(self.pos.x-self.r, self.pos.y+self.r))
-            p2 = wv.worldToView(VPoint(self.pos.x + self.r, self.pos.y-self.r))
+            p1 = wv.worldToView(WPoint(self.pos.x-self.r, self.pos.y+self.r))
+            p2 = wv.worldToView(WPoint(self.pos.x + self.r, self.pos.y-self.r))
 
             w.create_oval(p1.x, p1.y, p2.x, p2.y, fill=None, outline="red", width=2.5 + sin(time.time()*Jugador.circle_animation_speed)/2)
 
@@ -128,8 +128,8 @@ class Jugador(Entitat):
                 if Jugador.power != 0 or self.selected == 3:
                     l = (sin(pw*Jugador.power_w_speed) + 1)*Jugador.throw_arrow_length*Jugador.power_arrow_length_var/2  + Jugador.throw_arrow_length + self.r
  
-                p1 = wv.worldToView(VPoint(self.pos.x + self.r*cos(f), self.pos.y+self.r*sin(f)))
-                p2 = wv.worldToView(VPoint(self.pos.x + l*cos(f), self.pos.y+l*sin(f)))
+                p1 = wv.worldToView(WPoint(self.pos.x + self.r*cos(f), self.pos.y+self.r*sin(f)))
+                p2 = wv.worldToView(WPoint(self.pos.x + l*cos(f), self.pos.y+l*sin(f)))
                 w.create_line(p1.x, p1.y, p2.x, p2.y, arrow=tk.LAST)
 
 

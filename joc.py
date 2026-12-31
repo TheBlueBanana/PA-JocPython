@@ -17,6 +17,7 @@ from camp import *
 from inputManager import *
 from gameManager import *
 from animator import * 
+from timeManager import *
 
 # TODO TODO TODO 
 # clean variables
@@ -41,7 +42,30 @@ params["W_PANTALLA"] = W_PANTALLA
 params["H_PANTALLA"] = H_PANTALLA
 
 # posar constants extras a lloc
-constants = {"test_features":True}
+constants = {"fps": 60,
+    "cam_speed": 60,
+    "test_features_on":True,
+    "stop_speed":2,
+    
+    "circle_animation_speed": 4,
+    "direction_w_speed": 4,
+    "throw_arrow_length" : 3,
+    "power_arrow_length_var" : 1.6,
+    "power_w_speed":3,
+    "max_power":45,
+    "min_power":10,
+
+    "falta_dist_jug":4.5,
+    "falta_dist_pilota":2.5,
+
+    "stadium_buffer":2.5,
+    "fora_dist":2.5,
+    "torn_maquina_delay":2,
+    "enemy_dir_error": 0.1,
+    "enemy_rand_select": 0.5,
+    "enemy_rand_power": 0.1,
+
+    "text_anim_speed":1.2}
 for i in constants.keys():
     if not (i in params.keys()):
         params[i] = constants[i]
@@ -54,7 +78,7 @@ for i in params.keys():
 
 # ara creem el controlador
 GM = GameManager(params) 
-IM = InputManager("space", "right arrow", "left arrow", "up arrow", "down arrow", "escape", "t")
+IM = InputManager("space", "right arrow", "left arrow", "up arrow", "down arrow", "escape", "t", "r")
 
 
 tkobj=tk.Tk() # tk object
@@ -66,10 +90,9 @@ wv = WorldView(WPoint(params["camp"]["punt_inicial"]["x"], params["camp"]["punt_
                 WPoint(params["zoom"][0], params["zoom"][1]), 
                 VPoint(0, 0), VPoint(W_PANTALLA, H_PANTALLA))
 
+wv.translateWindow(-GameManager.params["equips"]["radi_jugador"]*GameManager.params["stadium_buffer"], - GameManager.params["equips"]["radi_jugador"]*GameManager.params["stadium_buffer"])
 
-
-
-t0 = time.time()
+TM = timeManager()
 deltaTime = GameManager.fps
 
 while True:
@@ -79,35 +102,15 @@ while True:
     if GameManager.player_turn == 1 and GameManager.play_state > 0:
         GameManager.tir_maquina(deltaTime)
 
-    if GameManager.params["test_features_on"]:
-        GameManager.test_features(IM, deltaTime)
 
-    # Calcular moviments
     GameManager.run_physics(deltaTime)
 
     GameManager.check_events()
 
-
-    # REPINTA
-    w.delete("all")
-    GameManager.camp.pinta(w, wv)
-
-    for j in GameManager.entitats():
-        j.pinta(w, wv, deltaTime);
-
-    # w.create_text(100, 20, text=f'fps:{round(1/(max(GameManager.fps, deltaTime)), 2)}', width="2c")
-    GameManager.animation.pinta(w, deltaTime)
-
-    w.create_text(W_PANTALLA/2, 30, text = f'{GameManager.score_jugadors} - {GameManager.score_enemics}', font=ft.Font(family='Helvetica',
-        size=20, weight='bold'))
-    
-
-    w.update()
-
+    GameManager.repinta(w, wv, deltaTime)
     
     # Control de fps per evitar l'efecte del lag 
-    deltaTime = time.time()-t0
-    t0 = time.time()
-    time.sleep(max(GameManager.fps-deltaTime, 0))
+    deltaTime = TM.frame_end()
+    
 
 # w.mainloop() # el loop de la finestra
