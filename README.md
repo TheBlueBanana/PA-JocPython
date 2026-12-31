@@ -1,10 +1,18 @@
-# PA-JocPython
+# Introducció
 
+Aquest és el joc desenvolupat pel segon projecte de programació de l'assignatura de programació avançada del grau de matemàtiques de la UAB el curs 2026-2027
 
-Per fer els requeriments, creem un entorn virtual on tinguem llistades totes les llibreries en la versió que fem servir
-pip list > requirements.txt
+# Controls:
+- *ESPAI*: Executa l'acció que correspongui. Selecció de personatge, direcció o llançament
+- *FLETXA DRETA*, *FLETXA ESQUERRA*: Durant la fase de selecció de jugadors, alternen el jugador seleccionat per ordre
+- *W*, *A*, *S*, *D*: Mouen la càmera lliurement
+- *R*: Reseteja el joc
 
-Treballem en un venv. Per operar amb sudo fem 
-source jocPython/bin/activate
-sudo su //per anar a root
+## Controls de test:
+- *T*: Dona un impuls aleatori a cada entitat (pilota, jugadors i enemics)
+- *W*, *A*, *S*, *D*: Mouen la pilota lliurement
+- 
+# Sobre el JSON:
+He afegit una col·lecció de paràmetres extra al JSON original per controlar diferents paràmetres del programa. En l'arxiu del propi repositori podeu veure un exemple amb tots els paràmetres que he inclós.
 
+Voldria destacar especialment el camp "test_features_on", que controla si els controls de test són o no accessibles i pot ser útil per fer proves. Per defecte està activat donat que el projecte només pretén ser accessible en un entorn acadèmic
