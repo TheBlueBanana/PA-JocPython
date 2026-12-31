@@ -4,6 +4,10 @@ Aquest és el joc desenvolupat pel segon projecte de programació de l'assignatu
 
 L'objectiu del joc és portar la pilota a la porteria contrària. No obstant, no hi ha un objectiu de punts marcat. Això queda a elecció de l'usuari
 
+# Execució
+
+Per executar el joc cal executar l'arxiu *joc.py*
+
 # Controls:
 - *ESPAI*: Executa l'acció que correspongui. Selecció de personatge, direcció o llançament
 - *ESCAPE*: Torna enrere en els passos de selecció de personatge o direcció
