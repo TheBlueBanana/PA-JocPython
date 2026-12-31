@@ -326,12 +326,16 @@ class GameManager:
                 i.vy = (random()-.5)*150
         
         if keyboard.is_pressed("i"):
+            GameManager.pilota.stop()
             GameManager.pilota.pos.y += 25*deltaTime
         if keyboard.is_pressed("j"):
+            GameManager.pilota.stop()
             GameManager.pilota.pos.x -= 25*deltaTime
         if keyboard.is_pressed("k"):
+            GameManager.pilota.stop()
             GameManager.pilota.pos.y -= 25*deltaTime
         if keyboard.is_pressed("l"):
+            GameManager.pilota.stop()
             GameManager.pilota.pos.x += 25*deltaTime
 
     @staticmethod
